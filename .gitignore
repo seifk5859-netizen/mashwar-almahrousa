@@ -1,0 +1,7 @@
+node_modules/
+dist/
+assets-source/
+public/assets/models/raw/
+art/previews/
+*.log
+.DS_Store

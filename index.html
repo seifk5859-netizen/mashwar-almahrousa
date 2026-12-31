@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#072334" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>مشوار المحروسة | لعبة شوارع مصر</title>
+  <meta name="description" content="لعبة قيادة وحياة مصرية في المتصفح: تاكسي، مدينة، نيل، كباري، زباين ومشاوير." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+  <div id="loading" class="screen">
+    <img class="loading-logo" src="./logo-wide.png" alt="مشوار المحروسة" />
+    <div class="loading-card">
+      <div id="loading-title">بنجهز شوارع المحروسة…</div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <div id="loading-detail">تحميل المدينة والعربيات والشخصيات</div>
+      <div id="loading-tip">نصيحة: لف الموبايل بالعرض عشان تشوف الشارع كله.</div>
+      <button id="start-btn" class="primary hidden">ابدأ المشوار</button>
+      <button id="loading-log-btn" class="ghost">سجل التشخيص</button>
+    </div>
+  </div>
+
+  <div id="menu" class="screen hidden">
+    <div class="menu-panel">
+      <img class="menu-logo" src="./logo-wide.png" alt="مشوار المحروسة" />
+      <p class="tagline">سوّق، وصّل زباين، واعمل اسمك في شوارع مصر</p>
+      <div class="menu-stats">
+        <span>💰 <b id="menu-money">0</b> جنيه</span>
+        <span>⭐ مستوى <b id="menu-level">1</b></span>
+        <span>🚕 مشاوير <b id="menu-trips">0</b></span>
+      </div>
+      <button id="play-btn" class="primary big">▶ العب</button>
+      <div class="menu-row">
+        <button id="garage-btn">🚖 الجراج</button>
+        <button id="settings-btn">⚙️ الإعدادات</button>
+        <button id="credits-btn">🏆 الحقوق</button>
+      </div>
+      <button id="install-btn" class="ghost hidden">📲 ثبّت اللعبة على الموبايل</button>
+      <small id="build-label"></small>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div id="top-right" class="hud-card">
+      <div>💰 <b id="money">0</b> ج</div>
+      <div>⭐ <b id="level">1</b> <span id="xpbar"><i id="xpfill"></i></span></div>
+      <div id="clock">١٦:٣٠</div>
+    </div>
+    <div id="objective" class="hud-pill">استنى زبون…</div>
+    <div id="toast" class="hidden"></div>
+    <canvas id="minimap" width="220" height="220"></canvas>
+    <div id="nav-arrow">⬆</div>
+    <div id="speedo" class="hud-card">
+      <div id="speed">0</div><small>كم/س</small>
+      <div id="gear">D</div>
+      <div class="meter"><span>⛽</span><i><b id="fuel-fill"></b></i></div>
+      <div class="meter"><span>🔧</span><i><b id="damage-fill"></b></i></div>
+      <div class="meter"><span>🍽️</span><i><b id="food-fill"></b></i></div>
+    </div>
+    <div id="fare" class="hud-card hidden">العداد: <b id="fare-value">0</b> ج</div>
+    <div id="hud-buttons">
+      <button id="camera-btn" title="الكاميرا">🎥</button>
+      <button id="pause-btn" title="إيقاف">⏸️</button>
+      <button id="sound-btn" title="الصوت">🔊</button>
+      <button id="log-btn" title="السجل">🧾</button>
+    </div>
+    <div id="action-prompt" class="hidden"></div>
+    <div id="touch-controls">
+      <div class="touch-left">
+        <button id="steer-right" class="touch-btn">▶</button>
+        <button id="steer-left" class="touch-btn">◀</button>
+      </div>
+      <div class="touch-mid">
+        <button id="horn-btn" class="touch-btn small">📯</button>
+        <button id="action-btn" class="touch-btn small">🚪</button>
+        <button id="handbrake-btn" class="touch-btn small">🛑</button>
+      </div>
+      <div class="touch-right">
+        <button id="brake-btn" class="touch-btn pedal brake">فرامل</button>
+        <button id="gas-btn" class="touch-btn pedal gas">بنزين</button>
+      </div>
+    </div>
+    <div id="walk-controls" class="hidden">
+      <button id="walk-forward" class="touch-btn">⬆</button>
+      <button id="walk-left" class="touch-btn">◀</button>
+      <button id="walk-right" class="touch-btn">▶</button>
+      <button id="walk-action" class="touch-btn small">🚕</button>
+    </div>
+  </div>
+
+  <div id="panel" class="screen hidden">
+    <div class="panel-card">
+      <button id="panel-close" class="close">✕</button>
+      <h2 id="panel-title"></h2>
+      <div id="panel-body"></div>
+    </div>
+  </div>
+  <div id="rotate" class="hidden">🔄 لف الموبايل بالعرض عشان تلعب براحتك</div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

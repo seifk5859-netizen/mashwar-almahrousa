@@ -1,0 +1,376 @@
+[
+  {
+    "name": "hero-taxi",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/hero-taxi.glb",
+    "tris": 20118,
+    "dims": [
+      4.34,
+      1.762,
+      1.531
+    ],
+    "bytes": 14022168
+  },
+  {
+    "name": "classic-taxi",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/classic-taxi.glb",
+    "tris": 19864,
+    "dims": [
+      4.699,
+      1.877,
+      1.608
+    ],
+    "bytes": 12125080
+  },
+  {
+    "name": "riverside-sedan",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/riverside-sedan.glb",
+    "tris": 19096,
+    "dims": [
+      5.105,
+      1.986,
+      1.372
+    ],
+    "bytes": 12087908
+  },
+  {
+    "name": "pickup",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/pickup.glb",
+    "tris": 37245,
+    "dims": [
+      4.931,
+      2.143,
+      1.935
+    ],
+    "bytes": 13169084
+  },
+  {
+    "name": "tuk-tuk",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/tuk-tuk.glb",
+    "tris": 8128,
+    "dims": [
+      2.466,
+      1.281,
+      1.63
+    ],
+    "bytes": 1991812
+  },
+  {
+    "name": "traffic-compact",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-compact.glb",
+    "tris": 7257,
+    "dims": [
+      3.257,
+      1.607,
+      1.315
+    ],
+    "bytes": 3644492
+  },
+  {
+    "name": "traffic-coupe",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-coupe.glb",
+    "tris": 6022,
+    "dims": [
+      4.492,
+      3.027,
+      1.278
+    ],
+    "bytes": 3845956
+  },
+  {
+    "name": "traffic-hatchback",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-hatchback.glb",
+    "tris": 6808,
+    "dims": [
+      3.956,
+      1.741,
+      1.352
+    ],
+    "bytes": 3870540
+  },
+  {
+    "name": "traffic-minivan",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-minivan.glb",
+    "tris": 7450,
+    "dims": [
+      4.609,
+      1.868,
+      1.763
+    ],
+    "bytes": 3378776
+  },
+  {
+    "name": "traffic-offroad",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-offroad.glb",
+    "tris": 6502,
+    "dims": [
+      3.939,
+      1.96,
+      1.57
+    ],
+    "bytes": 2979044
+  },
+  {
+    "name": "traffic-pickup",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-pickup.glb",
+    "tris": 6917,
+    "dims": [
+      5.18,
+      2.068,
+      1.698
+    ],
+    "bytes": 3445972
+  },
+  {
+    "name": "traffic-sedan",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-sedan.glb",
+    "tris": 7122,
+    "dims": [
+      4.36,
+      1.943,
+      1.342
+    ],
+    "bytes": 2801724
+  },
+  {
+    "name": "traffic-sport",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-sport.glb",
+    "tris": 6268,
+    "dims": [
+      3.912,
+      1.768,
+      1.04
+    ],
+    "bytes": 3999836
+  },
+  {
+    "name": "traffic-suv",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-suv.glb",
+    "tris": 7950,
+    "dims": [
+      4.611,
+      2.068,
+      1.733
+    ],
+    "bytes": 3121336
+  },
+  {
+    "name": "traffic-wagon",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/traffic-wagon.glb",
+    "tris": 6982,
+    "dims": [
+      4.383,
+      1.95,
+      1.38
+    ],
+    "bytes": 2973312
+  },
+  {
+    "name": "city-bus",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/city-bus.glb",
+    "tris": 9062,
+    "dims": [
+      9.951,
+      2.535,
+      2.516
+    ],
+    "bytes": 4990124
+  },
+  {
+    "name": "ambulance",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/ambulance.glb",
+    "tris": 9404,
+    "dims": [
+      6.898,
+      2.596,
+      2.574
+    ],
+    "bytes": 4817420
+  },
+  {
+    "name": "police-sedan",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/police-sedan.glb",
+    "tris": 8430,
+    "dims": [
+      5.172,
+      1.999,
+      1.878
+    ],
+    "bytes": 5589004
+  },
+  {
+    "name": "civil-taxi",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/civil-taxi.glb",
+    "tris": 7282,
+    "dims": [
+      5.085,
+      1.999,
+      1.504
+    ],
+    "bytes": 6141208
+  },
+  {
+    "name": "post-van",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/post-van.glb",
+    "tris": 6029,
+    "dims": [
+      5.343,
+      2.187,
+      1.978
+    ],
+    "bytes": 3587516
+  },
+  {
+    "name": "service-truck",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/service-truck.glb",
+    "tris": 8216,
+    "dims": [
+      5.274,
+      2.234,
+      2.194
+    ],
+    "bytes": 6684868
+  },
+  {
+    "name": "garbage-truck",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/garbage-truck.glb",
+    "tris": 12746,
+    "dims": [
+      7.653,
+      2.618,
+      2.831
+    ],
+    "bytes": 5956424
+  },
+  {
+    "name": "tow-truck",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/tow-truck.glb",
+    "tris": 7953,
+    "dims": [
+      6.941,
+      2.376,
+      2.394
+    ],
+    "bytes": 9177872
+  },
+  {
+    "name": "fire-truck",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/fire-truck.glb",
+    "tris": 12110,
+    "dims": [
+      8.354,
+      2.591,
+      2.933
+    ],
+    "bytes": 9582632
+  },
+  {
+    "name": "school-bus",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/school-bus.glb",
+    "tris": 11472,
+    "dims": [
+      7.908,
+      2.552,
+      2.67
+    ],
+    "bytes": 4903668
+  },
+  {
+    "name": "county-minibus",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/county-minibus.glb",
+    "tris": 27504,
+    "dims": [
+      7.384,
+      2.425,
+      2.668
+    ],
+    "bytes": 2287272
+  },
+  {
+    "name": "palm-1",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/palm-1.glb",
+    "tris": 591,
+    "dims": [
+      4.69,
+      4.757,
+      6.058
+    ],
+    "bytes": 2608260
+  },
+  {
+    "name": "palm-2",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/palm-2.glb",
+    "tris": 563,
+    "dims": [
+      6.588,
+      6.571,
+      6.568
+    ],
+    "bytes": 2652368
+  },
+  {
+    "name": "palm-3",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/palm-3.glb",
+    "tris": 563,
+    "dims": [
+      6.582,
+      6.564,
+      7.392
+    ],
+    "bytes": 2499936
+  },
+  {
+    "name": "palm-4",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/palm-4.glb",
+    "tris": 1140,
+    "dims": [
+      7.304,
+      4.948,
+      8.237
+    ],
+    "bytes": 2843304
+  },
+  {
+    "name": "kiosk-small",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/kiosk-small.glb",
+    "tris": 5420,
+    "dims": [
+      3.581,
+      4.275,
+      4.0
+    ],
+    "bytes": 414928
+  },
+  {
+    "name": "kiosk-wide",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/kiosk-wide.glb",
+    "tris": 5420,
+    "dims": [
+      6.579,
+      4.274,
+      4.0
+    ],
+    "bytes": 415832
+  },
+  {
+    "name": "kiosk-long",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/kiosk-long.glb",
+    "tris": 5420,
+    "dims": [
+      3.572,
+      6.27,
+      4.0
+    ],
+    "bytes": 416480
+  },
+  {
+    "name": "distant-city",
+    "file": "/home/hatch/workspace/projects/mashwar-almahrousa/public/assets/models/raw/distant-city.glb",
+    "tris": 61243,
+    "dims": [
+      220.183,
+      218.168,
+      47.003
+    ],
+    "bytes": 23979988
+  }
+]
