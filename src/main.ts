@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r3 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r4 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -28,11 +28,11 @@ window.addEventListener('unhandledrejection', e => logEvent(`PROMISE ERROR ${Str
 
 interface SaveData {
   money: number; xp: number; trips: number; vehicle: string; unlocked: string[]; color: number;
-  fuel: number; damage: number; food: number; quality: string; sound: boolean; sensitivity: number; manual: boolean;
+  fuel: number; damage: number; food: number; quality: string; sound: boolean; sensitivity: number; manual: boolean; weather: string;
 }
 const defaultSave: SaveData = {
   money: 350, xp: 0, trips: 0, vehicle: 'hero-taxi', unlocked: ['hero-taxi'], color: 0xffffff,
-  fuel: 82, damage: 0, food: 78, quality: 'auto', sound: true, sensitivity: 1, manual: false,
+  fuel: 82, damage: 0, food: 78, quality: 'auto', sound: true, sensitivity: 1, manual: false, weather: 'clear',
 };
 let save: SaveData = { ...defaultSave };
 try { save = { ...defaultSave, ...JSON.parse(localStorage.getItem('mashwar-save') || '{}') }; } catch { /* fresh */ }
@@ -90,6 +90,8 @@ let hero: Character | null = null;
 let cameraMode = 0;
 const cameraNames = ['خلف العربية', 'من الكابينة', 'من الكبوت', 'من فوق', 'سينمائية'];
 let headlights: THREE.SpotLight[] = [];
+let indicator = 0; let indicatorTimer = 0; let indicatorLights: THREE.Mesh[] = [];
+let weatherPoints: THREE.Points | null = null; let clouds: THREE.Sprite[] = []; let birds: THREE.Group | null = null;
 
 interface TrafficCar {
   inst: VehicleInstance; from: number; to: number; t: number; speed: number; maxSpeed: number;
@@ -146,7 +148,7 @@ async function init() {
   hero = new Character('Male_Adult_17');
   hero.group.position.set(-0.02, 0.38, -0.34); hero.group.rotation.y = Math.PI / 2; hero.play('sit_chair_idle');
   vehicle!.group.add(hero.group);
-  makeMarkerAndRoute();
+  makeMarkerAndRoute(); makeAtmosphere();
   setProgress(92, 'مرور ومشاة في الشارع');
   await spawnTrafficAndPeds();
   setProgress(100, 'المدينة جاهزة');
@@ -183,6 +185,12 @@ async function setPlayerVehicle(def: VehicleDef, announce = true) {
     spot.position.set(def.length / 2 - 0.1, 0.72, side);
     spot.target.position.set(def.length / 2 + 24, 0, side * 1.7);
     vehicle.group.add(spot); vehicle.group.add(spot.target); headlights.push(spot);
+  }
+  indicatorLights = [];
+  for (const [lx, lz] of [[def.length / 2 - 0.05, -def.width / 2 + 0.12], [def.length / 2 - 0.05, def.width / 2 - 0.12], [-def.length / 2 + 0.05, -def.width / 2 + 0.12], [-def.length / 2 + 0.05, def.width / 2 - 0.12]] as const) {
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshStandardMaterial({ color: 0x442200, emissive: 0xff9500, emissiveIntensity: 0 }));
+    bulb.position.set(lx, 0.68, lz); bulb.userData.side = lz < 0 ? 1 : -1;
+    vehicle.group.add(bulb); indicatorLights.push(bulb);
   }
   if (hero) {
     hero.group.position.set(-0.02, def.id === 'tuk-tuk' ? 0.48 : 0.38, def.id === 'tuk-tuk' ? 0 : -0.34);
@@ -746,14 +754,18 @@ function settingsPanel() {
     <div class="setting-row"><span>وقت اليوم</span><select id="set-time">
       <option value="480">🌅 الصبح</option><option value="780">☀️ الضهر</option><option value="1050" selected>🌇 العصر</option><option value="1200">🌆 المغرب</option><option value="1320">🌙 بالليل</option>
     </select></div>
+    <div class="setting-row"><span>الجو</span><select id="set-weather">
+      ${['clear', 'dust', 'rain'].map(w => `<option value="${w}" ${save.weather === w ? 'selected' : ''}>${({ clear: '☀️ صافي', dust: '🌫️ تراب خفيف', rain: '🌧️ مطر' } as Record<string, string>)[w]}</option>`).join('')}
+    </select></div>
     <div class="setting-row"><span>الكاميرا</span><button id="set-camera">${cameraNames[cameraMode]}</button></div>
-    <p>التحكم: WASD أو الأسهم للسواقة، مسافة فرامل يد، F ركوب/نزول وتفاعل، C كاميرا، H كلاكس، Q/E غيارات المانيوال.</p>
+    <p>التحكم: WASD أو الأسهم للسواقة، مسافة فرامل يد، F ركوب/نزول وتفاعل، C كاميرا، H كلاكس، Q/E غيارات المانيوال، Z/X إشارات.</p>
     <button id="reset-save" style="background:#7a1d16">تصفير التقدم</button>`);
   ($('set-quality') as HTMLSelectElement).onchange = e => { quality = (e.target as HTMLSelectElement).value; save.quality = quality; persist(); applyQuality(); };
   ($('set-sound') as HTMLInputElement).onchange = e => { save.sound = (e.target as HTMLInputElement).checked; audio.init(); audio.setEnabled(save.sound); persist(); $('sound-btn').textContent = save.sound ? '🔊' : '🔇'; };
   ($('set-sens') as HTMLInputElement).oninput = e => { save.sensitivity = Number((e.target as HTMLInputElement).value); persist(); };
   ($('set-manual') as HTMLInputElement).onchange = e => { save.manual = (e.target as HTMLInputElement).checked; player.gearIndex = 2; persist(); };
   ($('set-time') as HTMLSelectElement).onchange = e => { clockMinutes = Number((e.target as HTMLSelectElement).value); };
+  ($('set-weather') as HTMLSelectElement).onchange = e => { save.weather = (e.target as HTMLSelectElement).value; persist(); applyWeather(); };
   $('set-camera').onclick = () => { cycleCamera(); settingsPanel(); };
   $('reset-save').onclick = () => { if (confirm('متأكد؟ هيتمسح تقدمك وفلوسك وعربياتك.')) { localStorage.removeItem('mashwar-save'); location.reload(); } };
 }
@@ -852,6 +864,8 @@ function bindInput() {
     if (k === 'e') player.gearIndex = clamp(player.gearIndex + 1, 0, 6);
     if (k === 'escape') panelOpen ? closePanel() : pausePanel();
     if (k === 'l') logPanel();
+    if (k === 'z') indicator = indicator === 1 ? 0 : 1;
+    if (k === 'x') indicator = indicator === -1 ? 0 : -1;
   });
   addEventListener('keyup', e => {
     const k = e.key.toLowerCase();
@@ -888,6 +902,92 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(() => logEvent('SW registered')).catch(err => logEvent(`SW failed ${String(err)}`));
 }
 
+function makeAtmosphere() {
+  const cloudCanvas = document.createElement('canvas'); cloudCanvas.width = cloudCanvas.height = 256;
+  const ctx = cloudCanvas.getContext('2d')!;
+  for (let i = 0; i < 26; i++) {
+    const x = 45 + Math.random() * 166, y = 95 + Math.random() * 65, r = 22 + Math.random() * 48;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, 'rgba(255,255,255,.72)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  const cloudTex = new THREE.CanvasTexture(cloudCanvas);
+  for (let i = 0; i < 34; i++) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.5 + Math.random() * 0.3, depthWrite: false, fog: false }));
+    sprite.position.set(-520 + Math.random() * 1040, 125 + Math.random() * 95, -520 + Math.random() * 1040);
+    sprite.scale.set(120 + Math.random() * 150, 34 + Math.random() * 38, 1);
+    clouds.push(sprite); scene.add(sprite);
+  }
+  birds = new THREE.Group();
+  const birdMat = new THREE.MeshBasicMaterial({ color: 0x1c2b33, side: THREE.DoubleSide });
+  for (let i = 0; i < 26; i++) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.85, 0, 0, 0, 0.18, 0.22, 0, 0, -0.28, 0.85, 0, 0, 0, 0, -0.28, 0, 0.18, 0.22], 3));
+    geo.computeVertexNormals();
+    const bird = new THREE.Mesh(geo, birdMat);
+    bird.position.set((i % 7 - 3) * 3.2, Math.sin(i) * 2.2, Math.floor(i / 7) * 3.4);
+    birds.add(bird);
+  }
+  birds.position.set(-165, 42, -80); scene.add(birds);
+  const count = 2600;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 130;
+    positions[i * 3 + 1] = Math.random() * 55;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 130;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  weatherPoints = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xcfe8ff, size: 0.16, transparent: true, opacity: 0.72, depthWrite: false }));
+  weatherPoints.frustumCulled = false; scene.add(weatherPoints);
+  applyWeather();
+}
+function applyWeather() {
+  if (!weatherPoints) return;
+  const mat = weatherPoints.material as THREE.PointsMaterial;
+  weatherPoints.visible = save.weather !== 'clear';
+  if (save.weather === 'rain') { mat.color.set(0xcfe8ff); mat.size = 0.15; mat.opacity = 0.78; }
+  if (save.weather === 'dust') { mat.color.set(0xe8c48a); mat.size = 0.22; mat.opacity = 0.5; }
+  logEvent(`WEATHER ${save.weather}`);
+}
+function updateAtmosphere(dt: number, time: number) {
+  for (const cloud of clouds) {
+    cloud.position.x += dt * 1.15;
+    if (cloud.position.x > 560) cloud.position.x = -560;
+  }
+  if (birds) {
+    const t = time * 0.045;
+    birds.position.set(-165 + Math.sin(t) * 95, 40 + Math.sin(time * 0.35) * 4, Math.cos(t * 0.83) * 150);
+    birds.rotation.y = -t + Math.PI / 2;
+    birds.children.forEach((bird, i) => { bird.rotation.z = Math.sin(time * 7 + i) * 0.42; });
+  }
+  if (weatherPoints?.visible) {
+    const focus = player.mode === 'walk' ? player.walkPos : player.pos;
+    weatherPoints.position.set(focus.x, 0, focus.z);
+    const pos = weatherPoints.geometry.attributes.position as THREE.BufferAttribute;
+    const fall = save.weather === 'rain' ? 34 : 2.2;
+    const drift = save.weather === 'rain' ? 4 : 9;
+    for (let i = 0; i < pos.count; i++) {
+      let y = pos.getY(i) - fall * dt;
+      let x = pos.getX(i) + drift * dt;
+      if (y < 0) y = 55;
+      if (x > 65) x = -65;
+      pos.setXY(i, x, y);
+    }
+    pos.needsUpdate = true;
+  }
+  if (indicator !== 0) {
+    indicatorTimer += dt;
+    const on = Math.floor(indicatorTimer / 0.42) % 2 === 0;
+    if (on && Math.floor((indicatorTimer - dt) / 0.42) % 2 !== 0) audio.indicator(true);
+    for (const bulb of indicatorLights) {
+      (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = on && bulb.userData.side === indicator ? 3.2 : 0;
+    }
+    if (Math.abs(player.steerAngle) > 0.34) indicator = 0;
+  } else {
+    for (const bulb of indicatorLights) (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = 0;
+  }
+}
 function updateDay(dt: number) {
   clockMinutes = (clockMinutes + dt * 0.55) % (24 * 60);
   const hour = clockMinutes / 60;
@@ -910,6 +1010,9 @@ function updateDay(dt: number) {
   sky.position.copy(camera.position);
   const night = 1 - day;
   headlights.forEach(h => h.intensity = night > 0.42 ? 85 : 0);
+  if (save.weather === 'rain') { (scene.fog as THREE.Fog).near = 65; (scene.fog as THREE.Fog).far = 330; renderer.toneMappingExposure = 0.92; }
+  else if (save.weather === 'dust') { (scene.fog as THREE.Fog).near = 80; (scene.fog as THREE.Fog).far = 390; renderer.toneMappingExposure = 1.0; }
+  else { (scene.fog as THREE.Fog).near = 150; (scene.fog as THREE.Fog).far = 620; renderer.toneMappingExposure = 1.08; }
   return night;
 }
 const camPos = new THREE.Vector3(-92, 8, 62);
@@ -1008,6 +1111,7 @@ function loop(now: number) {
   }
   const night = updateDay(dt || rawDt * 0.2);
   city.update(dt || rawDt * 0.2, now / 1000, night);
+  updateAtmosphere(dt || rawDt, now / 1000);
   if (started && !panelOpen) updateCamera(rawDt);
   hudTimer += rawDt;
   if (hudTimer > 0.12) { hudTimer = 0; updateHud(); }
