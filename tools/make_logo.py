@@ -43,7 +43,7 @@ for size,name in [(1024,'logo-1024.png'),(512,'icon-512.png'),(192,'icon-192.png
 # horizontal logo with name
 im=Image.new('RGBA',(1600,520),(0,0,0,0)); icon=Image.open(os.path.join(BASE,'public/logo-1024.png')).resize((480,480))
 im.alpha_composite(icon,(20,20)); d=ImageDraw.Draw(im)
-d.text((1240,190),'مشوار المحروسة',font=ImageFont.truetype(font,118),fill=(255,255,255,255),anchor='mm',direction='rtl',language='ar',stroke_width=3,stroke_fill=(7,35,52,255))
-d.text((1240,330),'لعبة شوارع مصر',font=ImageFont.truetype(font,58),fill=(255,190,64,255),anchor='mm',direction='rtl',language='ar',stroke_width=2,stroke_fill=(7,35,52,255))
+d.text((1040,190),'مشوار المحروسة',font=ImageFont.truetype(font,76),fill=(255,255,255,255),anchor='mm',direction='rtl',language='ar',stroke_width=3,stroke_fill=(7,35,52,255))
+d.text((1040,330),'لعبة شوارع مصر',font=ImageFont.truetype(font,50),fill=(255,190,64,255),anchor='mm',direction='rtl',language='ar',stroke_width=2,stroke_fill=(7,35,52,255))
 im.save(os.path.join(BASE,'public/logo-wide.png'))
 print('logos done')
