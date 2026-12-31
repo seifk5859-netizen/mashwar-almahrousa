@@ -4,9 +4,9 @@ import type { Collider, Poi, RoadEdge, RoadNode, TrafficLight } from './city';
 import { assetUrl } from './city';
 
 type Pt = [number, number];
-interface Road { p: Pt[]; w: number; c: string; n: string; b: number; o: number }
+interface Road { p: Pt[]; w: number; c: string; n: string; b: number; o: number; l?: number; junction?: string }
 interface Building { p: Pt[]; h: number; t: string; n: string }
-interface Data { roads: Road[]; buildings: Building[]; water: Pt[][]; pois: { n: string; x: number; z: number; k: string }[] }
+interface Data { roads: Road[]; buildings: Building[]; water: Pt[][]; pois: { n: string; x: number; z: number; k: string }[]; areas?: {p:Pt[];k:string;n:string}[]; lines?: {p:Pt[];k:string;n:string}[]; points?: {x:number;z:number;k:string;n:string}[]; addresses?: {x:number;z:number;n:string;s:string}[] }
 
 const CHUNK = 650;
 const palette = [0xe8dcc4, 0xdcc7a8, 0xcdb894, 0xe6e0d2, 0xd8b48f, 0xc9a689, 0xbfae96, 0xe3cfae, 0xd6c2b2, 0xc7b299];
@@ -35,13 +35,13 @@ export class PortSaidCity {
   private ferry!: THREE.Group; private ship!: THREE.Group;
   private waterMat = new THREE.MeshStandardMaterial({ color: 0x116b86, roughness: 0.18, metalness: 0.05, envMapIntensity: 0.9 });
   private tex(file:string){const t=new THREE.TextureLoader().load(assetUrl('assets/textures/'+file));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
-  private asphaltMat = new THREE.MeshStandardMaterial({ map:this.tex('asphalt_02_diff.webp'), normalMap:this.tex('asphalt_02_nor.webp'), color:0x4c5157, roughness:0.94, side:THREE.DoubleSide, envMapIntensity:0.25 });
+  private asphaltMat = new THREE.MeshStandardMaterial({ map:this.tex('asphalt_02_diff.webp'), normalMap:this.tex('asphalt_02_nor.webp'), color:0x777d84, roughness:0.94, side:THREE.DoubleSide, envMapIntensity:0.25 });
   private lampMat = new THREE.MeshStandardMaterial({ color: 0xfff2c4, emissive: 0xffc766, emissiveIntensity: 0.2 });
 
   async loadModels(onProgress: (label: string) => void) {
     onProgress('بورسعيد وبورفؤاد من OpenStreetMap');
     const data = await (await fetch(assetUrl('assets/portsaid.json'))).json() as Data;
-    this.buildGraph(data); this.buildGroundWater(data); this.buildRoads(data); this.buildBuildings(data);
+    this.buildGraph(data); this.buildGroundWater(data); this.buildAreasLinesPoints(data); this.buildRoads(data); this.buildBuildings(data);
     this.buildPois(data); this.buildLandmarks(data); this.buildFurniture(data);
     onProgress('معالم بورسعيد والمعدية وكوبري النصر');
   }
@@ -53,12 +53,12 @@ export class PortSaidCity {
   }
   private buildGraph(data: Data) {
     const map = new Map<string, number>(); const seen = new Set<string>();
-    for (const r of data.roads) for (let i = 0; i < r.p.length - 1; i++) {
+    for (const r of data.roads) { if(['footway','path','steps','cycleway','corridor'].includes(r.c)) continue; for (let i = 0; i < r.p.length - 1; i++) {
       const a = this.nodeId(r.p[i][0], r.p[i][1], map), b = this.nodeId(r.p[i + 1][0], r.p[i + 1][1], map);
       if (a === b) continue; const key = a < b ? `${a}-${b}` : `${b}-${a}`; if (seen.has(key)) continue; seen.add(key);
       this.edges.push({ a, b, width: r.w, kind: r.b ? 'bridge' : r.c });
-      this.adjacency.get(a)!.push(b); if (!r.o) this.adjacency.get(b)!.push(a); else this.adjacency.get(b)!.push(a);
-    }
+      if(r.o===-1)this.adjacency.get(b)!.push(a); else {this.adjacency.get(a)!.push(b); if(!r.o)this.adjacency.get(b)!.push(a);}
+    } }
   }
   private chunkGroup(x: number, z: number) {
     const key = `${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`;
@@ -104,14 +104,47 @@ export class PortSaidCity {
     }
     return geos;
   }
+  private buildAreasLinesPoints(data:Data){
+    const geos=new Map<string,THREE.BufferGeometry[]>();
+    const colors:Record<string,number>={park:0x4d7d45,garden:0x5d8a4e,pitch:0x3f7d4e,grass:0x6f9455,residential:0xb7a888,industrial:0x9a958c,commercial:0xc2b49a,cemetery:0x8a9a7a,salt_pond:0xe8f2f2,water:0x116b86,beach:0xe4d29a,sand:0xe4d29a,farmland:0x7d9a55,aquaculture:0x3d7d8e,apron:0x8d9296,terminal:0xd8d2c4};
+    for(const a of data.areas||[]){
+      try{const shape=new THREE.Shape(a.p.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(shape);g.rotateX(-Math.PI/2);g.translate(0,0.005,0);
+      const c=a.p[0];this.addMerged(geos,c[0],c[1],colored(g,colors[a.k]||0xa99f88));}catch{}
+    }
+    this.flush(geos,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
+    const lg=new Map<string,THREE.BufferGeometry[]>();
+    for(const l of data.lines||[]){
+      const w=l.k==='railway'?3.2:l.k.startsWith('aeroway:runway')?45:l.k.startsWith('aeroway')?16:l.k.startsWith('waterway')?18:l.k.startsWith('man_made')?5:0.7;
+      const col=l.k==='railway'?0x4a4238:l.k.startsWith('waterway')?0x116b86:l.k.startsWith('barrier')?0xcbbfa5:l.k==='power'?0x333333:0x8d9296;
+      for(let i=0;i<l.p.length-1;i++){const seg=[l.p[i],l.p[i+1]],mid=[(seg[0][0]+seg[1][0])/2,(seg[0][1]+seg[1][1])/2];
+        for(const g of this.ribbon(seg,w,l.k.startsWith('barrier')?1.1:0.04,col))this.addMerged(lg,mid[0],mid[1],g);}
+    }
+    this.flush(lg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,side:THREE.DoubleSide}));
+    const pg=new Map<string,THREE.BufferGeometry[]>();
+    for(const pt of data.points||[]){
+      let g:THREE.BufferGeometry;
+      if(pt.k==='tree'){g=new THREE.ConeGeometry(2.2,6,7);g.translate(pt.x,5,pt.z);}
+      else if(pt.k.includes('crane')){g=new THREE.BoxGeometry(3,42,3);g.translate(pt.x,21,pt.z);}
+      else if(pt.k.includes('toll')){g=new THREE.BoxGeometry(3,4,3);g.translate(pt.x,2,pt.z);}
+      else if(pt.k.includes('gate')){g=new THREE.BoxGeometry(0.4,3,5);g.translate(pt.x,1.5,pt.z);}
+      else if(pt.k.includes('tower')||pt.k.includes('mast')){g=new THREE.CylinderGeometry(0.4,1.2,28,6);g.translate(pt.x,14,pt.z);}
+      else if(pt.k.includes('storage_tank')||pt.k.includes('silo')){g=new THREE.CylinderGeometry(6,6,10,14);g.translate(pt.x,5,pt.z);}
+      else continue;
+      this.addMerged(pg,pt.x,pt.z,colored(g,pt.k==='tree'?0x3e7d44:0x9aa2a8));
+    }
+    this.flush(pg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85}),true);
+    // named service signs (shops/mosques/schools/services from OSM)
+    let signs=0;
+    for(const p of data.pois){if(p.n&&p.k&&signs<260&&!['neighbourhood','apartment','alpine_hut'].includes(p.k)){this.sign(p.n.slice(0,28),p.x,7,p.z,0.42);signs++;}}
+  }
   private buildRoads(data: Data) {
     const side = new Map<string, THREE.BufferGeometry[]>(), road = new Map<string, THREE.BufferGeometry[]>(), line = new Map<string, THREE.BufferGeometry[]>();
     for (const r of data.roads) {
       for (let i=0;i<r.p.length-1;i++) {
         const seg=[r.p[i],r.p[i+1]], mid=[(seg[0][0]+seg[1][0])/2,(seg[0][1]+seg[1][1])/2];
-        if (!r.b) for (const g of this.ribbon(seg, r.w + 3.2, 0.015, 0xcfc4ae)) this.addMerged(side, mid[0], mid[1], g);
-        for (const g of this.ribbon(seg, r.w, r.b ? 0.55 : 0.06, 0xffffff)) this.addMerged(road, mid[0], mid[1], g);
-        if (r.w >= 9) for (const g of this.ribbon(seg, 0.22, r.b ? 0.62 : 0.13, 0xf5d76e)) this.addMerged(line, mid[0], mid[1], g);
+        const y=r.b?0.55+Math.max(0,(r.l||0))*4.5:0.06; if (!r.b && !['footway','path','steps'].includes(r.c)) for (const g of this.ribbon(seg, r.w + 3.2, 0.015, 0xcfc4ae)) this.addMerged(side, mid[0], mid[1], g);
+        for (const g of this.ribbon(seg, r.w, y, ['footway','path','steps'].includes(r.c)?0xb9ac94:0xffffff)) this.addMerged(road, mid[0], mid[1], g);
+        if (r.w >= 9) for (const g of this.ribbon(seg, 0.22, y+0.07, 0xf5d76e)) this.addMerged(line, mid[0], mid[1], g);
       }
       if (r.b) { // floating bridge pontoons + rails
         for (let i = 0; i < r.p.length - 1; i++) {
@@ -197,7 +230,7 @@ export class PortSaidCity {
       {name:'مبنى هيئة قناة السويس',x:560,z:250,icon:'🏛️',kind:'landmark'},
       {name:'فنار بورسعيد',x:250,z:-180,icon:'🗼',kind:'landmark'},
       {name:'ميدان الشهداء المسلة',x:-250,z:-80,icon:'🗽',kind:'square'},
-      {name:'مطار بورسعيد الجميل',x:-6900,z:-500,icon:'✈️',kind:'airport'},
+      {name:'مطار بورسعيد الجميل',x:-6188,z:-1595,icon:'✈️',kind:'airport'},
       {name:'منفذ الرسوة',x:-500,z:3900,icon:'🛂',kind:'outlet'},
       {name:'منفذ النصر',x:200,z:4300,icon:'🛂',kind:'outlet'},
       {name:'ساحة مصر',x:650,z:-650,icon:'🇪🇬',kind:'square'});
@@ -240,9 +273,9 @@ export class PortSaidCity {
     this.sign('ستاد النادي المصري',-1297,16,-690,1.2);
     this.sign('مساكن الصفا',-3641,14,1704,1);this.sign('مساكن المروة',-4005,14,1180,1);
     // Airport runway + terminal (El Gamil, west)
-    const runway=new THREE.Mesh(new THREE.PlaneGeometry(2400,60),this.asphaltMat);
-    runway.rotation.x=-Math.PI/2;runway.rotation.z=0.12;runway.position.set(-6900,0.08,-500);this.chunkGroup(-6900,-500).add(runway);
-    this.box(-6500,7,-350,90,14,36,0xe8e2d4);this.sign('مطار بورسعيد الجميل',-6500,18,-325,1.4);
+    const runway=new THREE.Mesh(new THREE.PlaneGeometry(2349,45),this.asphaltMat);
+    runway.rotation.x=-Math.PI/2;runway.rotation.z=-0.275;runway.position.set(-6188,0.08,-1595);this.chunkGroup(-6188,-1595).add(runway);
+    this.sign('مطار بورسعيد الجميل',-6188,18,-1450,1.4);
     // Big ship in canal
     this.ship=new THREE.Group();
     const sh=new THREE.Mesh(new THREE.BoxGeometry(34,12,260),new THREE.MeshStandardMaterial({color:0x7a2e2e,roughness:0.7}));sh.position.y=4;this.ship.add(sh);
