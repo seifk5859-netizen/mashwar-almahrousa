@@ -17,10 +17,10 @@ function colored(geo: THREE.BufferGeometry, color: number) {
   for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; }
   geo.setAttribute('color', new THREE.BufferAttribute(arr, 3)); return geo;
 }
-function quad(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, color: number) {
+function quad(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, color: number, uvx = 1, uvy = 1) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z,a.x,a.y,a.z,c.x,c.y,c.z,d.x,d.y,d.z]), 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0,0,1,0,1,1,0,0,1,1,0,1]), 2));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0,0,uvx,0,uvx,uvy,0,0,uvx,uvy,0,uvy]), 2));
   g.computeVertexNormals(); return colored(g, color);
 }
 
@@ -34,7 +34,8 @@ export class PortSaidCity {
   private colliderGrid = new Map<string, Collider[]>();
   private ferry!: THREE.Group; private ship!: THREE.Group;
   private waterMat = new THREE.MeshStandardMaterial({ color: 0x116b86, roughness: 0.18, metalness: 0.05, envMapIntensity: 0.9 });
-  private asphaltMat = new THREE.MeshStandardMaterial({ color: 0x2e3134, roughness: 0.94, envMapIntensity: 0.25 });
+  private tex(file:string){const t=new THREE.TextureLoader().load(assetUrl('assets/textures/'+file));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+  private asphaltMat = new THREE.MeshStandardMaterial({ map:this.tex('asphalt_02_diff.webp'), normalMap:this.tex('asphalt_02_nor.webp'), color:0x4c5157, roughness:0.94, side:THREE.DoubleSide, envMapIntensity:0.25 });
   private lampMat = new THREE.MeshStandardMaterial({ color: 0xfff2c4, emissive: 0xffc766, emissiveIntensity: 0.2 });
 
   async loadModels(onProgress: (label: string) => void) {
@@ -80,7 +81,7 @@ export class PortSaidCity {
     }
   }
   private buildGroundWater(data: Data) {
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000), new THREE.MeshStandardMaterial({ color: 0xb9a77f, roughness: 1 }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000), new THREE.MeshStandardMaterial({ color: 0x9c8f74, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(-500, -0.08, 3500); ground.receiveShadow = true; this.group.add(ground);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(24000, 5000), this.waterMat);
     sea.rotation.x = -Math.PI / 2; sea.position.set(-500, -0.25, -3300); this.group.add(sea);
@@ -99,17 +100,19 @@ export class PortSaidCity {
       const [x1, z1] = pts[i], [x2, z2] = pts[i + 1];
       const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz); if (len < 0.5) continue;
       const nx = -dz / len * width / 2, nz = dx / len * width / 2;
-      geos.push(quad(new THREE.Vector3(x1 - nx, y, z1 - nz), new THREE.Vector3(x1 + nx, y, z1 + nz), new THREE.Vector3(x2 + nx, y, z2 + nz), new THREE.Vector3(x2 - nx, y, z2 - nz), color));
+      geos.push(quad(new THREE.Vector3(x1 - nx, y, z1 - nz), new THREE.Vector3(x1 + nx, y, z1 + nz), new THREE.Vector3(x2 + nx, y, z2 + nz), new THREE.Vector3(x2 - nx, y, z2 - nz), color, width/7, len/7));
     }
     return geos;
   }
   private buildRoads(data: Data) {
     const side = new Map<string, THREE.BufferGeometry[]>(), road = new Map<string, THREE.BufferGeometry[]>(), line = new Map<string, THREE.BufferGeometry[]>();
     for (const r of data.roads) {
-      const mid = r.p[Math.floor(r.p.length / 2)];
-      if (!r.b) for (const g of this.ribbon(r.p, r.w + 3.2, 0.015, 0xcfc4ae)) this.addMerged(side, mid[0], mid[1], g);
-      for (const g of this.ribbon(r.p, r.w, r.b ? 0.55 : 0.06, 0xffffff)) this.addMerged(road, mid[0], mid[1], g);
-      if (r.w >= 9) for (const g of this.ribbon(r.p, 0.22, r.b ? 0.62 : 0.13, 0xf5d76e)) this.addMerged(line, mid[0], mid[1], g);
+      for (let i=0;i<r.p.length-1;i++) {
+        const seg=[r.p[i],r.p[i+1]], mid=[(seg[0][0]+seg[1][0])/2,(seg[0][1]+seg[1][1])/2];
+        if (!r.b) for (const g of this.ribbon(seg, r.w + 3.2, 0.015, 0xcfc4ae)) this.addMerged(side, mid[0], mid[1], g);
+        for (const g of this.ribbon(seg, r.w, r.b ? 0.55 : 0.06, 0xffffff)) this.addMerged(road, mid[0], mid[1], g);
+        if (r.w >= 9) for (const g of this.ribbon(seg, 0.22, r.b ? 0.62 : 0.13, 0xf5d76e)) this.addMerged(line, mid[0], mid[1], g);
+      }
       if (r.b) { // floating bridge pontoons + rails
         for (let i = 0; i < r.p.length - 1; i++) {
           const [x1,z1]=r.p[i],[x2,z2]=r.p[i+1]; const len=Math.hypot(x2-x1,z2-z1);
@@ -121,7 +124,7 @@ export class PortSaidCity {
         }
       }
     }
-    this.flush(side, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, side: THREE.DoubleSide }));
+    this.flush(side, new THREE.MeshStandardMaterial({ map:this.tex('concrete_pavement_02_diff.webp'), normalMap:this.tex('concrete_pavement_02_nor.webp'), vertexColors:true, roughness:0.96, side:THREE.DoubleSide }));
     this.flush(road, this.asphaltMat);
     this.flush(line, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }));
   }
@@ -133,7 +136,17 @@ export class PortSaidCity {
       for (let i=0;i<b.p.length;i++) {
         const [x1,z1]=b.p[i], [x2,z2]=b.p[(i+1)%b.p.length];
         const len=Math.hypot(x2-x1,z2-z1); if(len<1)continue;
-        this.addMerged(walls,cx,cz,quad(new THREE.Vector3(x1,0,z1),new THREE.Vector3(x2,0,z2),new THREE.Vector3(x2,b.h,z2),new THREE.Vector3(x1,b.h,z1),color));
+        this.addMerged(walls,cx,cz,quad(new THREE.Vector3(x1,0,z1),new THREE.Vector3(x2,0,z2),new THREE.Vector3(x2,b.h,z2),new THREE.Vector3(x1,b.h,z1),color,len/9,b.h/9));
+        // ground-floor shopfronts, sign band and awning on long facades
+        if (len>10 && b.h>7) {
+          const dx=(x2-x1)/len,dz=(z2-z1)/len,nx=-dz,nz=dx;
+          const outward=(cx-(x1+x2)/2)*nx+(cz-(z1+z2)/2)*nz<0?1:-1;
+          const ox=nx*outward,oz=nz*outward, shopColors=[0x0f6f6a,0xb33a2b,0x2456a6,0xd99000,0x5b3a8e,0x1d7a3a];
+          const sc=shopColors[hash(`${cx},${cz},${i}`)%shopColors.length];
+          this.addMerged(wins,cx,cz,quad(new THREE.Vector3(x1+dx*1+ox*0.09,0.25,z1+dz*1+oz*0.09),new THREE.Vector3(x2-dx*1+ox*0.09,0.25,z2-dz*1+oz*0.09),new THREE.Vector3(x2-dx*1+ox*0.09,3.1,z2-dz*1+oz*0.09),new THREE.Vector3(x1+dx*1+ox*0.09,3.1,z1+dz*1+oz*0.09),0x1d3038));
+          this.addMerged(wins,cx,cz,quad(new THREE.Vector3(x1+dx*0.7+ox*0.12,3.15,z1+dz*0.7+oz*0.12),new THREE.Vector3(x2-dx*0.7+ox*0.12,3.15,z2-dz*0.7+oz*0.12),new THREE.Vector3(x2-dx*0.7+ox*0.12,4.05,z2-dz*0.7+oz*0.12),new THREE.Vector3(x1+dx*0.7+ox*0.12,4.05,z1+dz*0.7+oz*0.12),sc));
+          this.addMerged(wins,cx,cz,quad(new THREE.Vector3(x1+dx*1+ox*0.1,3.05,z1+dz*1+oz*0.1),new THREE.Vector3(x2-dx*1+ox*0.1,3.05,z2-dz*1+oz*0.1),new THREE.Vector3(x2-dx*1+ox*1.5,2.55,z2-dz*1+oz*1.5),new THREE.Vector3(x1+dx*1+ox*1.5,2.55,z1+dz*1+oz*1.5),sc));
+        }
         // window strips per floor on longer facades
         if (len>7) {
           const dx=(x2-x1)/len,dz=(z2-z1)/len,nx=-dz,nz=dx;
@@ -141,6 +154,12 @@ export class PortSaidCity {
           for(let f=1;f*3<b.h-1;f++) for(let d=2;d<len-1;d+=3.2) {
             const wx=x1+dx*d+nx*outward*0.06, wz=z1+dz*d+nz*outward*0.06, y=f*3;
             this.addMerged(wins,cx,cz,quad(new THREE.Vector3(wx-dx*0.55,y,wz-dz*0.55),new THREE.Vector3(wx+dx*0.55,y,wz+dz*0.55),new THREE.Vector3(wx+dx*0.55,y+1.35,wz+dz*0.55),new THREE.Vector3(wx-dx*0.55,y+1.35,wz-dz*0.55),(f+d)%5<2?0x9fc6d8:0x24333d));
+            if((hash(`${cx},${f},${d}`)%4)===0){ // balcony slab + rail
+              const bx=wx+nx*outward*0.55,bz=wz+nz*outward*0.55;
+              this.addMerged(wins,cx,cz,quad(new THREE.Vector3(wx-dx*0.95,y-0.08,wz-dz*0.95),new THREE.Vector3(wx+dx*0.95,y-0.08,wz+dz*0.95),new THREE.Vector3(bx+dx*0.95,y-0.08,bz+dz*0.95),new THREE.Vector3(bx-dx*0.95,y-0.08,bz-dz*0.95),0xb8a88e));
+              this.addMerged(wins,cx,cz,quad(new THREE.Vector3(bx-dx*0.95,y-0.05,bz-dz*0.95),new THREE.Vector3(bx+dx*0.95,y-0.05,bz+dz*0.95),new THREE.Vector3(bx+dx*0.95,y+0.85,bz+dz*0.95),new THREE.Vector3(bx-dx*0.95,y+0.85,bz-dz*0.95),0x39434a));
+            }
+            if((hash(`${cz},${f},${d}`)%5)===0){const ac=new THREE.BoxGeometry(0.85,0.62,0.32);ac.rotateY(Math.atan2(dx,dz));ac.translate(wx+dx*0.95+nx*outward*0.22,y+0.35,wz+dz*0.95+nz*outward*0.22);this.addMerged(wins,cx,cz,colored(ac,0xd8d5cc));}
           }
         }
       }
@@ -158,7 +177,7 @@ export class PortSaidCity {
       const key=`${Math.floor(cx/120)},${Math.floor(cz/120)}`;
       if(!this.colliderGrid.has(key))this.colliderGrid.set(key,[]); this.colliderGrid.get(key)!.push(col);
     }
-    this.flush(walls,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,side:THREE.DoubleSide}),true);
+    this.flush(walls,new THREE.MeshStandardMaterial({map:this.tex('beige_wall_001_diff.webp'),normalMap:this.tex('beige_wall_001_nor.webp'),vertexColors:true,roughness:0.92,side:THREE.DoubleSide}),true);
     this.flush(roofs,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
     this.flush(wins,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.35,metalness:0.1,envMapIntensity:0.7,side:THREE.DoubleSide}));
   }
@@ -270,7 +289,7 @@ export class PortSaidCity {
   update(dt:number,time:number,night:number){
     for(const g of this.chunks.values()){
       const d=Math.hypot(g.userData.cx-this.focus.x,g.userData.cz-this.focus.z);
-      g.visible=d<1900;
+      g.visible=d<1150;
     }
     if(this.ferry){const t=(Math.sin(time*0.045)+1)/2;this.ferry.position.x=560+t*300;this.ferry.position.y=Math.sin(time*0.9)*0.12;this.ferry.rotation.y=Math.cos(time*0.045)>0?0:Math.PI;}
     if(this.ship){this.ship.position.z=-2600+((time*9)%6200);this.ship.position.y=Math.sin(time*0.5)*0.15;}

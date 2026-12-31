@@ -6,7 +6,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r27 بورسعيد · 2026-12-31';
+const BUILD = 'مشوار المحروسة r28 بورسعيد · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -48,8 +48,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.18;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc7d8df, 130, 470);
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 540);
+scene.fog = new THREE.Fog(0xc7d8df, 220, 1500);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 2400);
 camera.position.set(-92, 8, 62);
 const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x8a6f4d, 1.45); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe3b3, 3.2);
@@ -1145,9 +1145,9 @@ function updateDay(dt: number) {
   sky.position.copy(camera.position);
   const night = 1 - day;
   headlights.forEach(h => h.intensity = night > 0.42 ? 85 : 0);
-  if (save.weather === 'rain') { (scene.fog as THREE.Fog).near = 65; (scene.fog as THREE.Fog).far = 330; renderer.toneMappingExposure = 0.92; }
-  else if (save.weather === 'dust') { (scene.fog as THREE.Fog).near = 80; (scene.fog as THREE.Fog).far = 390; renderer.toneMappingExposure = 1.0; }
-  else { (scene.fog as THREE.Fog).near = 130; (scene.fog as THREE.Fog).far = 470; renderer.toneMappingExposure = 1.18; }
+  if (save.weather === 'rain') { (scene.fog as THREE.Fog).near = 120; (scene.fog as THREE.Fog).far = 850; renderer.toneMappingExposure = 0.92; }
+  else if (save.weather === 'dust') { (scene.fog as THREE.Fog).near = 140; (scene.fog as THREE.Fog).far = 950; renderer.toneMappingExposure = 1.0; }
+  else { (scene.fog as THREE.Fog).near = 220; (scene.fog as THREE.Fog).far = 1500; renderer.toneMappingExposure = 1.18; }
   return night;
 }
 const camPos = new THREE.Vector3(-92, 8, 62);
