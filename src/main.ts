@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r21 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r22 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -104,7 +104,7 @@ const peds: Ped[] = [];
 type JobState = 'none' | 'toPickup' | 'boarding' | 'toDropoff' | 'leaving';
 const job = {
   state: 'none' as JobState, kind: 'taxi' as 'taxi' | 'delivery', pickup: null as Poi | null, dropoff: null as Poi | null,
-  passenger: null as Character | null, fare: 0, distance: 0, timer: 4, boardT: 0, name: '', patience: 100,
+  passenger: null as Character | null, fare: 0, distance: 0, timer: 0.8, boardT: 0, name: '', patience: 100,
 };
 const passengerNames = ['الحاج محمود', 'أستاذة سارة', 'عم حسن', 'كابتن وليد', 'مدام نادية', 'الشاب كريم', 'الحاجة فاطمة', 'دكتور عمر'];
 let marker: THREE.Group;
@@ -165,8 +165,8 @@ async function init() {
 }
 function makeMarkerAndRoute() {
   marker = new THREE.Group();
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.2, 18, 24, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xffbe40, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false }));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.05, 16, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffbe40, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
   beam.position.y = 9; marker.add(beam);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.14, 10, 40), new THREE.MeshBasicMaterial({ color: 0xffbe40 }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.25; marker.add(ring);
@@ -962,7 +962,7 @@ function bindInput() {
   $('play-btn').onclick = () => {
     audio.init(); audio.ui(); started = true; paused = false;
     $('menu').classList.add('hidden'); $('hud').classList.remove('hidden');
-    objective(job.state === 'none' ? '🚕 استنى أول زبون…' : $('objective').textContent || '');
+    if (job.state === 'none') newJob();
     toast('🚕 يلا بينا! امشي ورا العلامة الصفرا');
     logEvent('PLAY');
   };

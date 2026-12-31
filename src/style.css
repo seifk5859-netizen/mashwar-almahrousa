@@ -32,11 +32,11 @@ button.ghost{background:transparent;box-shadow:none;color:#cfeef5}
 #top-right{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:flex;gap:14px;align-items:center;font-size:18px}
 #xpbar{display:inline-block;width:70px;height:9px;background:rgba(255,255,255,.18);border-radius:99px;vertical-align:middle;overflow:hidden}
 #xpfill{display:block;height:100%;width:0;background:#ffbe40}
-.hud-pill{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(620px,58vw);background:linear-gradient(180deg,rgba(8,55,78,.92),rgba(5,32,48,.92));border:1px solid rgba(255,190,64,.55);border-radius:99px;padding:10px 20px;font-size:19px;font-weight:900;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.35)}
-#toast{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:rgba(255,190,64,.95);color:#241503;font-weight:900;border-radius:16px;padding:11px 18px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.hud-pill{position:absolute;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(560px,52vw);background:linear-gradient(180deg,rgba(8,55,78,.92),rgba(5,32,48,.92));border:1px solid rgba(255,190,64,.55);border-radius:99px;padding:10px 20px;font-size:19px;font-weight:900;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+#toast{position:absolute;top:128px;left:50%;transform:translateX(-50%);background:rgba(255,190,64,.95);color:#241503;font-weight:900;border-radius:16px;padding:11px 18px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
 #minimap{position:absolute;top:calc(64px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:150px;height:150px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(6,32,48,.75);box-shadow:0 12px 34px rgba(0,0,0,.35)}
 #nav-arrow{position:absolute;top:calc(218px + env(safe-area-inset-top));right:calc(70px + env(safe-area-inset-right));font-size:34px;color:#ffbe40;text-shadow:0 3px 10px #000;transition:transform .15s}
-#speedo{left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:150px;text-align:center}
+#speedo{left:calc(12px + env(safe-area-inset-left));top:calc(68px + env(safe-area-inset-top));width:138px;text-align:center}
 #speed{font-size:48px;line-height:1;font-weight:950}
 #gear{position:absolute;top:10px;left:12px;background:#ffbe40;color:#201405;border-radius:10px;padding:3px 9px;font-weight:950}
 .meter{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:14px}
@@ -49,7 +49,7 @@ button.ghost{background:transparent;box-shadow:none;color:#cfeef5}
 #action-prompt{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(0,0,0,.72);border:1px solid #ffbe40;color:#fff;border-radius:16px;padding:11px 18px;font-weight:900;font-size:19px}
 #touch-controls{direction:ltr;position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none}
 .touch-left,.touch-right,.touch-mid{display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
-.touch-left{margin-bottom:118px}
+.touch-left{margin-bottom:10px}
 .touch-mid{margin-bottom:8px}
 .touch-btn{width:82px;height:82px;border-radius:50%;font-size:34px;background:rgba(5,28,42,.58);border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);touch-action:none;user-select:none}
 .touch-btn.small{width:64px;height:64px;font-size:27px}
@@ -72,13 +72,13 @@ pre.log{white-space:pre-wrap;direction:ltr;text-align:left;background:#03131e;bo
 .credits{line-height:1.9}
 #rotate{position:fixed;z-index:40;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(0,0,0,.78);border:1px solid #ffbe40;border-radius:16px;padding:12px 18px;font-weight:900}
 @media (max-width:760px){
-  .hud-pill{font-size:15px;max-width:52vw;padding:8px 12px}
+  .hud-pill{font-size:15px;max-width:54vw;padding:8px 12px;top:60px}
   #top-right{font-size:14px;gap:8px;padding:8px 10px}
   #minimap{width:104px;height:104px;top:58px}
   #nav-arrow{top:164px;right:46px;font-size:26px}
   #speedo{width:112px;padding:8px}#speed{font-size:36px}
   .touch-btn{width:68px;height:68px}.touch-btn.pedal{width:76px;height:102px}.touch-btn.small{width:56px;height:56px}
-  .touch-left{margin-bottom:104px}
+  .touch-left{margin-bottom:6px}
   #hud-buttons button{width:42px;height:42px}
 }
 @media (pointer:fine){#touch-controls{opacity:.72}}
