@@ -44,10 +44,10 @@ button.ghost{background:transparent;box-shadow:none;color:#cfeef5}
 .meter b{display:block;height:100%;width:100%;background:#35d07f;border-radius:99px}
 #damage-fill{background:#ffcf4d}#food-fill{background:#ff8a5c}
 #fare{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:20px;color:#ffdf8a}
-#hud-buttons{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));display:flex;gap:8px;pointer-events:auto}
+#hud-buttons{direction:ltr;position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));display:flex;gap:8px;pointer-events:auto}
 #hud-buttons button{width:48px;height:48px;padding:0;border-radius:50%;font-size:21px;background:rgba(5,28,42,.78)}
 #action-prompt{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(0,0,0,.72);border:1px solid #ffbe40;color:#fff;border-radius:16px;padding:11px 18px;font-weight:900;font-size:19px}
-#touch-controls{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none}
+#touch-controls{direction:ltr;position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none}
 .touch-left,.touch-right,.touch-mid{display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
 .touch-left{margin-bottom:118px}
 .touch-mid{margin-bottom:8px}
@@ -57,7 +57,7 @@ button.ghost{background:transparent;box-shadow:none;color:#cfeef5}
 .touch-btn.gas{background:rgba(22,140,72,.62)}
 .touch-btn.brake{background:rgba(190,38,38,.62)}
 .touch-btn.pressed{filter:brightness(1.55);transform:scale(.94)}
-#walk-controls{position:absolute;left:18px;bottom:18px;display:flex;gap:10px;pointer-events:auto}
+#walk-controls{direction:ltr;position:absolute;left:18px;bottom:18px;display:flex;gap:10px;pointer-events:auto}
 #panel{z-index:30;background:rgba(2,15,24,.58)}
 .panel-card{position:relative;width:min(760px,96vw);max-height:92vh;overflow:auto;text-align:right}
 .panel-card h2{text-align:center;margin-top:0;color:#ffdf8a}

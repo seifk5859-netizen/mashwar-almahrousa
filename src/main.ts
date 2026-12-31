@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r9 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r10 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -44,13 +44,13 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.18;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xc7d8df, 150, 620);
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 1100);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 680);
 camera.position.set(-92, 8, 62);
-const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x8a6f4d, 1.25); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x8a6f4d, 1.45); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe3b3, 3.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -61,7 +61,7 @@ const skyUniforms = {
   top: { value: new THREE.Color(0x2f7fc4) }, bottom: { value: new THREE.Color(0xf6d9a8) },
   sunDir: { value: new THREE.Vector3(0.4, 0.7, 0.2) }, sunColor: { value: new THREE.Color(0xffe0a3) },
 };
-const sky = new THREE.Mesh(new THREE.SphereGeometry(880, 32, 16), new THREE.ShaderMaterial({
+const sky = new THREE.Mesh(new THREE.SphereGeometry(620, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyUniforms,
   vertexShader: 'varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader: `varying vec3 vDir; uniform vec3 top; uniform vec3 bottom; uniform vec3 sunDir; uniform vec3 sunColor;
@@ -149,7 +149,7 @@ async function init() {
   setProgress(86, 'بنركب عربيتك والسواق');
   await setPlayerVehicle(vehicleDef, false);
   hero = new Character('Male_Adult_17');
-  hero.group.position.set(-0.02, 0.38, -0.34); hero.group.rotation.y = Math.PI / 2; hero.play('sit_chair_idle');
+  hero.group.position.set(-0.05, 0.02, -0.34); hero.group.scale.setScalar(0.94); hero.group.rotation.y = Math.PI / 2; hero.play('sit_chair_idle');
   vehicle!.group.add(hero.group);
   makeMarkerAndRoute(); makeAtmosphere();
   setProgress(92, 'مرور ومشاة في الشارع');
@@ -192,12 +192,12 @@ async function setPlayerVehicle(def: VehicleDef, announce = true) {
   }
   indicatorLights = [];
   for (const [lx, lz] of [[def.length / 2 - 0.05, -def.width / 2 + 0.12], [def.length / 2 - 0.05, def.width / 2 - 0.12], [-def.length / 2 + 0.05, -def.width / 2 + 0.12], [-def.length / 2 + 0.05, def.width / 2 - 0.12]] as const) {
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshStandardMaterial({ color: 0x442200, emissive: 0xff9500, emissiveIntensity: 0 }));
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshStandardMaterial({ color: 0x442200, emissive: 0xff9500, emissiveIntensity: 0 }));
     bulb.position.set(lx, 0.68, lz); bulb.userData.side = lz < 0 ? 1 : -1;
     vehicle.group.add(bulb); indicatorLights.push(bulb);
   }
   if (hero) {
-    hero.group.position.set(-0.02, def.id === 'tuk-tuk' ? 0.48 : 0.38, def.id === 'tuk-tuk' ? 0 : -0.34);
+    hero.group.position.set(-0.05, def.id === 'tuk-tuk' ? 0.18 : 0.02, def.id === 'tuk-tuk' ? 0 : -0.34); hero.group.scale.setScalar(0.94);
     hero.group.rotation.y = Math.PI / 2; hero.play('sit_chair_idle');
     vehicle.group.add(hero.group);
   }
@@ -388,8 +388,8 @@ function collideCircle(pos: THREE.Vector3, radius: number, prev: THREE.Vector3) 
   }
   // Nile banks except bridge
   const onBridge = Math.abs(pos.z + 39) < 10 && pos.x > -238 && pos.x < -62;
-  if (!onBridge && pos.x < -126 && pos.x > -200) {
-    pos.x = prev.x >= -162 ? -126 : -200;
+  if (!onBridge && pos.x < -134 && pos.x > -206) {
+    pos.x = prev.x >= -170 ? -134 : -206;
     hit = Math.max(hit, 0.5);
   }
   pos.x = clamp(pos.x, -278, 278); pos.z = clamp(pos.z, -228, 228);
@@ -545,7 +545,7 @@ function newJob() {
 }
 function seatPassenger() {
   if (!job.passenger || !vehicle) return;
-  job.passenger.group.position.set(-0.08, 0.4, 0.36);
+  job.passenger.group.position.set(-0.08, 0.02, 0.36); job.passenger.group.scale.setScalar(0.94);
   job.passenger.group.rotation.y = Math.PI / 2;
   job.passenger.play('sit_chair_idle');
   vehicle.group.add(job.passenger.group);
@@ -696,7 +696,7 @@ function exitCar() {
 function enterCar() {
   player.mode = 'drive';
   if (hero && vehicle) {
-    hero.group.position.set(-0.02, 0.38, vehicleDef.id === 'tuk-tuk' ? 0 : -0.34);
+    hero.group.position.set(-0.05, vehicleDef.id === 'tuk-tuk' ? 0.18 : 0.02, vehicleDef.id === 'tuk-tuk' ? 0 : -0.34); hero.group.scale.setScalar(0.94);
     hero.group.rotation.y = Math.PI / 2; hero.play('sit_chair_idle'); vehicle.group.add(hero.group);
   }
   audio.door();
@@ -1095,7 +1095,7 @@ function updateDay(dt: number) {
   headlights.forEach(h => h.intensity = night > 0.42 ? 85 : 0);
   if (save.weather === 'rain') { (scene.fog as THREE.Fog).near = 65; (scene.fog as THREE.Fog).far = 330; renderer.toneMappingExposure = 0.92; }
   else if (save.weather === 'dust') { (scene.fog as THREE.Fog).near = 80; (scene.fog as THREE.Fog).far = 390; renderer.toneMappingExposure = 1.0; }
-  else { (scene.fog as THREE.Fog).near = 150; (scene.fog as THREE.Fog).far = 620; renderer.toneMappingExposure = 1.08; }
+  else { (scene.fog as THREE.Fog).near = 150; (scene.fog as THREE.Fog).far = 620; renderer.toneMappingExposure = 1.18; }
   return night;
 }
 const camPos = new THREE.Vector3(-92, 8, 62);
@@ -1216,6 +1216,7 @@ function loop(now: number) {
   renderer.render(scene, camera);
 }
 
+(window as unknown as { __mashwar: unknown }).__mashwar = { renderer, scene, camera, player, logLines, get city() { return city; } };
 bindInput();
 init().catch(err => {
   console.error(err);

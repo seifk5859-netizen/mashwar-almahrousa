@@ -87,10 +87,10 @@ export class City {
   }
   private makeMaterials() {
     const M = this.materials;
-    M.set('asphalt', this.pbr('asphalt_02', 0x8f969c, 0.96));
+    M.set('asphalt', this.pbr('asphalt_02', 0xd7dde2, 0.96));
     M.set('sidewalk', this.pbr('concrete_pavement_02', 0xb8b0a2, 0.95));
     M.set('dirt', this.pbr('dirt_floor', 0xa88a68, 1));
-    M.set('grass', this.pbr('grass_ground', 0x7d9b62, 1));
+    M.set('grass', this.pbr('grass_ground', 0xa9c48a, 1));
     M.set('sand', this.pbr('sand_01', 0xd6bd8d, 1));
     M.set('plaster1', this.pbr('beige_wall_001', 0xf2dfc2));
     M.set('plaster2', this.pbr('beige_wall_002', 0xe8c9a8));
@@ -243,7 +243,7 @@ export class City {
   }
 
   private chunkKey(mat: string, x: number, z: number) {
-    return `${mat}|${Math.floor((x + 300) / 130)}|${Math.floor((z + 260) / 130)}`;
+    return `${mat}|${Math.floor((x + 300) / 85)}|${Math.floor((z + 260) / 85)}`;
   }
   private pushGeo(mat: string, geo: THREE.BufferGeometry, x = 0, z = 0) {
     const key = this.chunkKey(mat, x, z);
@@ -280,6 +280,15 @@ export class City {
   private sphere(mat: string, r: number, x: number, y: number, z: number, sy = 1) {
     const geo = new THREE.SphereGeometry(r, 18, 12); geo.scale(1, sy, 1); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
   }
+  private beam(mat: string, a: THREE.Vector3, b: THREE.Vector3, r: number) {
+    const dir = b.clone().sub(a); const len = dir.length();
+    const geo = new THREE.CylinderGeometry(r, r, len, 8);
+    const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    geo.applyQuaternion(quat);
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    geo.translate(mid.x, mid.y, mid.z);
+    this.pushGeo(mat, geo, mid.x, mid.z);
+  }
   private flushGeometry() {
     for (const [key, geos] of this.geoChunks) {
       const matName = key.split('|')[0];
@@ -287,7 +296,7 @@ export class City {
       geos.forEach(g => g.dispose());
       if (!merged) continue;
       const mesh = new THREE.Mesh(merged, this.materials.get(matName));
-      mesh.castShadow = !['asphalt', 'sidewalk', 'dirt', 'grass', 'sand', 'lineWhite', 'lineYellow', 'glass', 'glassLight', 'glassWarm'].includes(matName);
+      mesh.castShadow = ['plaster1','plaster2','plaster3','plaster4','brick','brickPatch','block','stone','concrete','roofDark','roofRed','trunk','leaf','leafDark','tealPaint','mosqueGreen'].includes(matName);
       mesh.receiveShadow = true;
       this.group.add(mesh);
     }
@@ -319,27 +328,27 @@ export class City {
       geo.rotateX(-Math.PI / 2); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
     };
     ground('dirt', 620, 520, 0, 0, -0.08);
-    ground('grass', 150, 470, -205, 0, -0.03);
-    ground('sand', 90, 470, -285, 0, -0.02);
-    ground('grass', 70, 470, -112, 0, -0.02);
+    ground('grass', 38, 470, -223, 0, -0.03);
+    ground('sand', 58, 470, -268, 0, -0.02);
+    ground('grass', 11, 470, -139, 0, -0.02);
     // Nile
-    const waterGeo = new THREE.PlaneGeometry(72, 540, 24, 80);
+    const waterGeo = new THREE.PlaneGeometry(64, 540, 24, 80);
     waterGeo.rotateX(-Math.PI / 2);
     this.waterMat = new THREE.MeshStandardMaterial({
-      color: 0x146b7a, roughness: 0.16, metalness: 0.08, transparent: true, opacity: 0.94,
+      color: 0x1b8aa0, roughness: 0.16, metalness: 0.08, transparent: true, opacity: 0.94,
       normalMap: this.texture('asphalt_02_nor', 1, false), normalScale: new THREE.Vector2(0.35, 0.35),
     });
     this.waterMat.normalMap!.repeat.set(8, 60);
     const water = new THREE.Mesh(waterGeo, this.waterMat);
-    water.position.set(-162, -0.55, 0); water.receiveShadow = true; this.group.add(water);
+    water.position.set(-176, -0.55, 0); water.receiveShadow = true; this.group.add(water);
     // embankments + corniche railing
-    this.box('stone', 3, 1.4, 500, -128.5, 0.25, 0); this.box('stone', 3, 1.4, 500, -196, 0.25, 0);
+    this.box('stone', 2.2, 1.25, 500, -144.6, 0.18, 0); this.box('stone', 2.2, 1.25, 500, -207.4, 0.18, 0);
     for (let z = -235; z <= 235; z += 4) {
       if (Math.abs(z + 39) < 12) continue;
-      this.cyl('railGreen', 0.045, 0.045, 1.05, -130.2, 0.85, z, 6);
+      this.cyl('railGreen', 0.045, 0.045, 1.05, -142.9, 0.85, z, 6);
     }
-    this.box('railGreen', 0.08, 0.08, 470, -130.2, 1.38, 0);
-    this.box('railGreen', 0.06, 0.06, 470, -130.2, 0.95, 0);
+    this.box('railGreen', 0.08, 0.08, 470, -142.9, 1.38, 0);
+    this.box('railGreen', 0.06, 0.06, 470, -142.9, 0.95, 0);
     // feluccas
     for (let i = 0; i < 7; i++) {
       const boat = new THREE.Group();
@@ -352,7 +361,7 @@ export class City {
       sailGeo.setIndex([0, 1, 2]); sailGeo.computeVertexNormals();
       const sail = new THREE.Mesh(sailGeo, new THREE.MeshStandardMaterial({ color: 0xfff7e0, side: THREE.DoubleSide, roughness: 0.9 }));
       boat.add(sail);
-      boat.position.set(-162 + (rand() - 0.5) * 34, 0, -210 + i * 62 + rand() * 24);
+      boat.position.set(-176 + (rand() - 0.5) * 38, 0, -210 + i * 62 + rand() * 24);
       boat.rotation.y = rand() * Math.PI;
       boat.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
       this.boats.push(boat); this.group.add(boat);
@@ -422,9 +431,13 @@ export class City {
     }
     // arch ribs
     for (const s of [-1, 1]) {
-      for (let i = 0; i < 18; i++) {
-        const t = i / 17, x = -215 + t * 106, y = Math.sin(t * Math.PI) * 13 + 1;
-        this.cyl('tealPaint', 0.22, 0.22, 7, x, y, -39 + s * 8.8, 8, Math.cos(t * Math.PI) * 0.9);
+      let prev: THREE.Vector3 | null = null;
+      for (let i = 0; i <= 22; i++) {
+        const t = i / 22, x = -215 + t * 106, y = Math.sin(t * Math.PI) * 12 + 1.2;
+        const point = new THREE.Vector3(x, y, -39 + s * 8.8);
+        if (prev) this.beam('tealPaint', prev, point, 0.24);
+        if (i % 2 === 0) this.beam('tealPaint', point, new THREE.Vector3(x, this.groundHeight(x, -39) + 0.4, -39 + s * 8.8), 0.07);
+        prev = point;
       }
     }
   }
@@ -436,7 +449,7 @@ export class City {
   private building(x: number, z: number, w: number, d: number, floors: number, rot: number, style: string, shop: boolean) {
     const h = floors * 3.05 + 0.7;
     const facade = pick(['plaster1', 'plaster2', 'plaster3', 'plaster4', 'brick', 'brickPatch', 'block', 'stone']);
-    this.box(facade, w, h, d, x, h / 2, z, rot, 0.16);
+    this.box(facade, w, h, d, x, h / 2, z, rot, 0.3);
     this.box(pick(['roofDark', 'concrete', 'roofRed']), w + 0.35, 0.35, d + 0.35, x, h + 0.17, z, rot);
     // parapet
     for (const [lx, lz, bw, bd] of [[0, d / 2, w, 0.28], [0, -d / 2, w, 0.28], [w / 2, 0, 0.28, d], [-w / 2, 0, 0.28, d]] as const) {
@@ -454,6 +467,7 @@ export class City {
     faces.forEach((face, fi) => {
       const bays = Math.max(1, Math.floor(face.width / 2.5));
       for (let floor = 0; floor < floors; floor++) {
+        if (fi >= 2 && floor % 2 === 1 && rand() < 0.55) continue;
         const y = 1.75 + floor * 3.05;
         for (let bay = 0; bay < bays; bay++) {
           const along = -face.width / 2 + (bay + 0.5) * (face.width / bays);
@@ -469,7 +483,7 @@ export class City {
           this.plane('whitePaint', 1.28, 1.72, p.x, y, p.z, face.rotY);
           const gp = this.local(x, z, rot, lx + face.nx * 0.035, lz + face.nz * 0.035);
           this.plane(glass, 1.08, 1.52, gp.x, y, gp.z, face.rotY);
-          if (rand() < 0.42) {
+          if (fi < 2 && rand() < 0.34) {
             for (const s of [-1, 1]) {
               const sx = face.nx !== 0 ? lx + face.nx * 0.05 : lx + s * 0.82;
               const sz = face.nz !== 0 ? lz + face.nz * 0.05 : lz + s * 0.82;
@@ -477,7 +491,7 @@ export class City {
               this.box(shutterMat, face.nx !== 0 ? 0.07 : 0.42, 1.62, face.nz !== 0 ? 0.07 : 0.42, sp.x, y, sp.z, rot);
             }
           }
-          if (floor > 0 && rand() < 0.38) {
+          if (fi === 0 && floor > 0 && rand() < 0.34) {
             const bx = lx + face.nx * 0.62, bz = lz + face.nz * 0.62;
             const bp = this.local(x, z, rot, bx, bz);
             this.box('concrete', face.nx !== 0 ? 1.25 : 2.0, 0.16, face.nz !== 0 ? 1.25 : 2.0, bp.x, y - 0.95, bp.z, rot);
@@ -486,7 +500,7 @@ export class City {
             this.box('blackMetal', face.nx !== 0 ? 0.06 : 2.0, 0.75, face.nz !== 0 ? 0.06 : 2.0, rp.x, y - 0.48, rp.z, rot);
             if (rand() < 0.3) this.box(pick(['redPaint', 'bluePaint', 'yellowPaint', 'greenPaint']), 0.75, 0.55, 0.08, rp.x, y - 0.35, rp.z, rot);
           }
-          if (rand() < 0.24) {
+          if (fi < 2 && rand() < 0.16) {
             const ax = lx + face.nx * 0.32, az = lz + face.nz * 0.32;
             const ap = this.local(x, z, rot, ax, az);
             this.box('steel', face.nx !== 0 ? 0.55 : 0.9, 0.62, face.nz !== 0 ? 0.55 : 0.9, ap.x, y - 1.18, ap.z, rot);
@@ -653,8 +667,8 @@ export class City {
       this.tree(x, z, 0.75 + rand() * 0.65);
     }
     for (const poi of this.pois) {
-      this.box('wood', 2.3, 0.14, 0.65, poi.x + 3, 0.62, poi.z + 3, rand());
-      this.cyl('railGreen', 0.34, 0.3, 0.85, poi.x - 3, 0.45, poi.z + 3, 10);
+      this.box('wood', 2.3, 0.14, 0.65, poi.x + 5.5, 0.62, poi.z + 5.5, rand());
+      this.cyl('railGreen', 0.3, 0.26, 0.78, poi.x + 5.5, 0.42, poi.z + 4.2, 10);
     }
     for (const [x, z, rot] of [[-112, 52, Math.PI / 2], [62, -4, 0], [150, 108, 0], [-38, -112, 0], [198, 52, Math.PI / 2]] as const) {
       this.box('tealPaint', 7, 0.18, 2.2, x, 2.75, z, rot);
@@ -768,8 +782,8 @@ export class City {
       const palm = await this.loader.loadAsync(assetUrl('assets/models/palm-2.glb'));
       const positions: { x: number; z: number; s: number; r: number }[] = [];
       for (let z = -205; z <= 210; z += 17) {
-        if (Math.abs(z + 39) > 14) positions.push({ x: -117, z, s: 0.9 + rand() * 0.35, r: rand() * Math.PI * 2 });
-        if (z % 34 === 0) positions.push({ x: -207, z: z + 7, s: 0.85 + rand() * 0.3, r: rand() * Math.PI * 2 });
+        if (Math.abs(z + 39) > 14) positions.push({ x: -138.5, z, s: 0.9 + rand() * 0.35, r: rand() * Math.PI * 2 });
+        if (z % 34 === 0) positions.push({ x: -213, z: z + 7, s: 0.85 + rand() * 0.3, r: rand() * Math.PI * 2 });
       }
       for (let i = 0; i < 18; i++) positions.push({ x: -70 + rand() * 250, z: -175 + rand() * 350, s: 0.75 + rand() * 0.3, r: rand() * Math.PI * 2 });
       palm.scene.updateMatrixWorld(true);

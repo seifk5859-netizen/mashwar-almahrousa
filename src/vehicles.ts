@@ -40,20 +40,49 @@ function prepare(scene: THREE.Group) {
     const wheel = ancestorName(mesh, 'wheel');
     const steering = ancestorName(mesh, 'steering');
     if (wheel || steering) { keep.push(mesh); return; }
-    const mat = mesh.material as THREE.Material;
+    const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.Material;
     const key = mat.uuid;
     if (!byMaterial.has(key)) byMaterial.set(key, { material: mat, geos: [] });
-    const geo = mesh.geometry.clone();
+    let geo = mesh.geometry.clone();
+    if (geo.index) geo = geo.toNonIndexed();
+    for (const name of Object.keys(geo.attributes)) {
+      if (!['position', 'normal', 'uv'].includes(name)) geo.deleteAttribute(name);
+    }
+    if (!geo.attributes.uv) {
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+    }
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    const determinant = mesh.matrixWorld.determinant();
     geo.applyMatrix4(mesh.matrixWorld);
+    if (determinant < 0) {
+      for (const name of ['position', 'normal', 'uv']) {
+        const attr = geo.attributes[name] as THREE.BufferAttribute;
+        const itemSize = attr.itemSize;
+        for (let i = 0; i < attr.count; i += 3) {
+          for (let k = 0; k < itemSize; k++) {
+            const a = attr.getComponent(i + 1, k);
+            attr.setComponent(i + 1, k, attr.getComponent(i + 2, k));
+            attr.setComponent(i + 2, k, a);
+          }
+        }
+        attr.needsUpdate = true;
+      }
+    }
     byMaterial.get(key)!.geos.push(geo);
   });
   for (const { material, geos } of byMaterial.values()) {
     const merged = BufferGeometryUtils.mergeGeometries(geos, false);
     geos.forEach(g => g.dispose());
     if (!merged) continue;
-    const mesh = new THREE.Mesh(merged, material);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    const mat = material as THREE.MeshStandardMaterial;
+    const mat = (material as THREE.MeshStandardMaterial).clone();
+    mat.side = THREE.DoubleSide;
+    const lowName = (mat.name || '').toLowerCase();
+    if (lowName.includes('glass') || lowName.includes('transperent') || lowName.includes('transparent')) {
+      mat.transparent = true; mat.opacity = Math.min(mat.opacity || 1, 0.42); mat.depthWrite = false;
+    }
+    if ('envMapIntensity' in mat) mat.envMapIntensity = 0.85;
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.castShadow = !mat.transparent; mesh.receiveShadow = true;
     if (mat.transparent) mesh.renderOrder = 3;
     root.add(mesh);
   }
@@ -73,7 +102,9 @@ function prepare(scene: THREE.Group) {
       root.add(pivot); pivots.set(key, pivot);
     }
     const pivot = pivots.get(key)!;
-    const clone = new THREE.Mesh(mesh.geometry, mesh.material);
+    const wheelMat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
+    const clone = new THREE.Mesh(mesh.geometry, wheelMat.clone());
+    (clone.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
     clone.castShadow = true; clone.receiveShadow = true;
     const m = new THREE.Matrix4().makeTranslation(-pivot.position.x, -pivot.position.y, -pivot.position.z).multiply(mesh.matrixWorld);
     m.decompose(clone.position, clone.quaternion, clone.scale);
