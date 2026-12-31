@@ -19,3 +19,8 @@ test('Rocketbox hero and animations are present', () => {
     assert.ok(fs.existsSync(path.join(root, 'public/assets/models/characters', file)), file);
   }
 });
+test('driveable garage vehicles have model files', () => {
+  for (const file of ['hero-taxi.glb','classic-taxi.glb','riverside-sedan.glb','pickup.glb','tuk-tuk.glb','county-minibus.glb','city-bus.glb']) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/models', file)), file);
+  }
+});
