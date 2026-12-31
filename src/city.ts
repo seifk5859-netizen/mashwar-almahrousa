@@ -135,6 +135,35 @@ export class City {
     this.signAtlas = new THREE.CanvasTexture(canvas);
     this.signAtlas.colorSpace = THREE.SRGBColorSpace; this.signAtlas.anisotropy = 8;
     M.set('signs', new THREE.MeshStandardMaterial({ map: this.signAtlas, roughness: 0.62, emissive: 0x222222, emissiveMap: this.signAtlas, emissiveIntensity: 0.35 }));
+    // Window atlas: frame, glass, curtains and shutters in one plane per window
+    const winCanvas = document.createElement('canvas'); winCanvas.width = 1024; winCanvas.height = 512;
+    const wctx = winCanvas.getContext('2d')!;
+    const shutterColors = ['#0f766e', '#7c4a21', '#3f6212', '#e7dcc3'];
+    const glassColors = ['#17384a', '#5b4326', '#7fb6c4', '#243447'];
+    for (let v = 0; v < 4; v++) {
+      const x = v * 256;
+      wctx.fillStyle = shutterColors[v]; wctx.fillRect(x, 0, 256, 512);
+      for (let slat = 0; slat < 512; slat += 18) { wctx.fillStyle = 'rgba(0,0,0,.18)'; wctx.fillRect(x, slat, 256, 4); }
+      wctx.fillStyle = '#f4f1e8'; wctx.fillRect(x + 42, 22, 172, 468);
+      const grad = wctx.createLinearGradient(x + 58, 38, x + 198, 474);
+      grad.addColorStop(0, glassColors[v]); grad.addColorStop(0.55, '#9fc6d1'); grad.addColorStop(1, glassColors[v]);
+      wctx.fillStyle = grad; wctx.fillRect(x + 58, 38, 140, 436);
+      if (v !== 2) {
+        wctx.fillStyle = v === 1 ? 'rgba(255,214,150,.82)' : 'rgba(245,240,225,.78)';
+        wctx.fillRect(x + 58, 38, 42, 436); wctx.fillRect(x + 156, 38, 42, 436);
+        for (let fold = 0; fold < 42; fold += 9) {
+          wctx.fillStyle = 'rgba(0,0,0,.13)';
+          wctx.fillRect(x + 58 + fold, 38, 3, 436); wctx.fillRect(x + 156 + fold, 38, 3, 436);
+        }
+      }
+      wctx.fillStyle = '#f4f1e8'; wctx.fillRect(x + 122, 38, 12, 436); wctx.fillRect(x + 58, 246, 140, 12);
+      wctx.fillStyle = 'rgba(255,255,255,.28)';
+      wctx.beginPath(); wctx.moveTo(x + 72, 474); wctx.lineTo(x + 150, 38); wctx.lineTo(x + 184, 38); wctx.lineTo(x + 106, 474); wctx.closePath(); wctx.fill();
+    }
+    const winTex = new THREE.CanvasTexture(winCanvas);
+    winTex.colorSpace = THREE.SRGBColorSpace; winTex.anisotropy = 8;
+    const winMat = new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.42, metalness: 0.08, emissive: 0x332211, emissiveMap: winTex, emissiveIntensity: 0.22 });
+    winMat.name = 'windows'; M.set('windows', winMat);
     for (const [name, color] of [['lightRed', 0xff2a1a], ['lightYellow', 0xffb020], ['lightGreen', 0x22dd66], ['lampHead', 0xffe6a3]] as const) {
       const mat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: color, emissiveIntensity: 0.15, roughness: 0.4 });
       this.lightMats[name] = mat; M.set(name, mat);
@@ -274,6 +303,15 @@ export class City {
     if (rotX) geo.rotateX(rotX);
     geo.rotateY(rotY); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
   }
+  private planeAtlas(mat: string, w: number, h: number, x: number, y: number, z: number, rotY: number, cell: number, cols: number, rows: number) {
+    const geo = new THREE.PlaneGeometry(w, h);
+    const col = cell % cols, row = Math.floor(cell / cols);
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, (col + uv.getX(i)) / cols, 1 - (row + (1 - uv.getY(i))) / rows);
+    }
+    geo.rotateY(rotY); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
+  }
   private cyl(mat: string, rTop: number, rBottom: number, h: number, x: number, y: number, z: number, seg = 10, rotZ = 0, rotX = 0) {
     const geo = new THREE.CylinderGeometry(rTop, rBottom, h, seg);
     if (rotX) geo.rotateX(rotX); if (rotZ) geo.rotateZ(rotZ);
@@ -329,7 +367,8 @@ export class City {
       const geo = new THREE.PlaneGeometry(w, d); this.scaleUV(geo, w * 0.08, d * 0.08);
       geo.rotateX(-Math.PI / 2); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
     };
-    ground('dirt', 620, 520, 0, 0, -0.08);
+    ground('dirt', 400, 520, 72, 0, -0.08);
+    ground('dirt', 86, 520, -250, 0, -0.08);
     ground('sidewalk', 390, 400, 72, 0, -0.045);
     ground('sidewalk', 74, 400, -232, 0, -0.045);
     ground('grass', 38, 470, -223, 0, -0.03);
@@ -339,8 +378,8 @@ export class City {
     const waterGeo = new THREE.PlaneGeometry(64, 540, 24, 80);
     waterGeo.rotateX(-Math.PI / 2);
     this.waterMat = new THREE.MeshStandardMaterial({
-      color: 0x1b8aa0, roughness: 0.16, metalness: 0.08, transparent: true, opacity: 0.94,
-      normalMap: this.texture('asphalt_02_nor', 1, false), normalScale: new THREE.Vector2(0.35, 0.35),
+      color: 0x0f6f86, roughness: 0.34, metalness: 0.0, envMapIntensity: 0.35, transparent: true, opacity: 0.94,
+      normalMap: this.texture('asphalt_02_nor', 1, false), normalScale: new THREE.Vector2(0.18, 0.18),
     });
     this.waterMat.normalMap!.repeat.set(8, 60);
     const water = new THREE.Mesh(waterGeo, this.waterMat);
@@ -463,7 +502,6 @@ export class City {
     if (rand() < 0.8) { const p = this.local(x, z, rot, (rand() - 0.5) * w * 0.55, (rand() - 0.5) * d * 0.5); this.cyl(pick(['blackMetal', 'bluePaint', 'whitePaint']), 0.75, 0.75, 1.25, p.x, h + 0.95, p.z, 12); }
     if (rand() < 0.65) { const p = this.local(x, z, rot, (rand() - 0.5) * w * 0.7, (rand() - 0.5) * d * 0.7); this.cyl('steel', 0.05, 0.05, 1.1, p.x, h + 0.8, p.z, 6); this.cyl('whitePaint', 0.55, 0.12, 0.22, p.x, h + 1.45, p.z, 12, 0.5); }
     if (rand() < 0.35) { const p = this.local(x, z, rot, 0, 0); this.box('corrugated', w * 0.45, 0.12, d * 0.4, p.x, h + 1.5, p.z, rot + 0.12); }
-    const shutterMat = pick(['tealPaint', 'brownPaint', 'greenPaint', 'cream', 'brownPaint']);
     const faces = [
       { nx: 0, nz: 1, width: w, rotY: rot }, { nx: 0, nz: -1, width: w, rotY: rot + Math.PI },
       { nx: 1, nz: 0, width: d, rotY: rot + Math.PI / 2 }, { nx: -1, nz: 0, width: d, rotY: rot - Math.PI / 2 },
@@ -483,18 +521,7 @@ export class City {
             this.plane('brownPaint', 1.25, 2.35, p.x, 1.2, p.z, face.rotY);
             continue;
           }
-          const glass = pick(['glass', 'glass', 'glassWarm', 'glassLight']);
-          this.plane('whitePaint', 1.28, 1.72, p.x, y, p.z, face.rotY);
-          const gp = this.local(x, z, rot, lx + face.nx * 0.035, lz + face.nz * 0.035);
-          this.plane(glass, 1.08, 1.52, gp.x, y, gp.z, face.rotY);
-          if (fi < 2 && rand() < 0.34) {
-            for (const s of [-1, 1]) {
-              const sx = face.nx !== 0 ? lx + face.nx * 0.05 : lx + s * 0.82;
-              const sz = face.nz !== 0 ? lz + face.nz * 0.05 : lz + s * 0.82;
-              const sp = this.local(x, z, rot, sx, sz);
-              this.box(shutterMat, face.nx !== 0 ? 0.07 : 0.42, 1.62, face.nz !== 0 ? 0.07 : 0.42, sp.x, y, sp.z, rot);
-            }
-          }
+          this.planeAtlas('windows', 1.42, 1.82, p.x, y, p.z, face.rotY, Math.floor(rand() * 4), 4, 1);
           if (fi === 0 && floor > 0 && rand() < 0.34) {
             const bx = lx + face.nx * 0.62, bz = lz + face.nz * 0.62;
             const bp = this.local(x, z, rot, bx, bz);
