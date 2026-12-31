@@ -226,14 +226,14 @@ export class PortSaidCity {
       if(p)this.pois.push({name,x:p.x,z:p.z,icon,kind});
     }
     this.pois.push(
-      {name:'كوبري النصر العائم',x:-80,z:4035,icon:'🌉',kind:'bridge'},
-      {name:'مبنى هيئة قناة السويس',x:560,z:250,icon:'🏛️',kind:'landmark'},
-      {name:'فنار بورسعيد',x:250,z:-180,icon:'🗼',kind:'landmark'},
+      {name:'كوبري النصر العائم',x:-289,z:4051,icon:'🌉',kind:'bridge'},
+      {name:'مبنى هيئة قناة السويس',x:347,z:862,icon:'🏛️',kind:'landmark'},
+      {name:'فنار بورسعيد',x:796,z:81,icon:'🗼',kind:'landmark'},
       {name:'ميدان الشهداء المسلة',x:-250,z:-80,icon:'🗽',kind:'square'},
-      {name:'مطار بورسعيد الجميل',x:-6188,z:-1595,icon:'✈️',kind:'airport'},
+      {name:'مطار بورسعيد الجميل',x:-5910,z:-1756,icon:'✈️',kind:'airport'},
       {name:'منفذ الرسوة',x:-500,z:3900,icon:'🛂',kind:'outlet'},
       {name:'منفذ النصر',x:200,z:4300,icon:'🛂',kind:'outlet'},
-      {name:'ساحة مصر',x:650,z:-650,icon:'🇪🇬',kind:'square'});
+      {name:'ساحة مصر',x:955,z:-133,icon:'🇪🇬',kind:'square'});
   }
   private sign(text:string,x:number,y:number,z:number,scale=1){
     const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d')!;
@@ -250,12 +250,12 @@ export class PortSaidCity {
   private buildLandmarks(data:Data){
     // Lighthouse: octagonal tapered tower
     const lh=new THREE.Mesh(new THREE.CylinderGeometry(3.2,5,56,8),new THREE.MeshStandardMaterial({color:0xe8e2d4,roughness:0.9}));
-    lh.position.set(250,28,-180);lh.castShadow=true;this.chunkGroup(250,-180).add(lh);
-    this.box(250,58,-180,8,5,8,0x24404d);this.sign('فنار بورسعيد',250,8,-165,0.8);
+    lh.position.set(796,28,81);lh.castShadow=true;this.chunkGroup(796,81).add(lh);
+    this.box(796,58,81,8,5,8,0x24404d);this.sign('فنار بورسعيد',796,8,96,0.8);
     // Suez Canal Authority: long block + 3 green domes
-    this.box(560,11,250,64,22,24,0xe9dfc9);
-    for(const dx of [-20,0,20]){const dome=new THREE.Mesh(new THREE.SphereGeometry(8,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x2e7d6b,roughness:0.55}));dome.position.set(560+dx,22,250);this.chunkGroup(560,250).add(dome);}
-    this.sign('هيئة قناة السويس',560,14,235,1.2);
+    this.box(347,11,862,64,22,24,0xe9dfc9);
+    for(const dx of [-20,0,20]){const dome=new THREE.Mesh(new THREE.SphereGeometry(8,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x2e7d6b,roughness:0.55}));dome.position.set(347+dx,22,862);this.chunkGroup(347,862).add(dome);}
+    this.sign('هيئة قناة السويس',347,14,847,1.2);
     // Martyrs memorial obelisk + flame
     const ob=new THREE.Mesh(new THREE.CylinderGeometry(1.2,3.4,34,4),new THREE.MeshStandardMaterial({color:0x777d82,roughness:0.7}));
     ob.position.set(-250,17,-80);ob.rotation.y=Math.PI/4;this.chunkGroup(-250,-80).add(ob);
@@ -268,14 +268,14 @@ export class PortSaidCity {
     const bridge=new THREE.Mesh(new THREE.BoxGeometry(10,5,10),new THREE.MeshStandardMaterial({color:0x173f52,roughness:0.6}));bridge.position.set(10,10,0);this.ferry.add(bridge);
     this.ferry.position.set(650,0,1145);this.group.add(this.ferry);
     this.sign('معدية بورفؤاد',760,10,1120,1);this.sign('معدية بورسعيد',520,10,1120,1);
-    this.sign('كوبري النصر العائم',-80,12,3980,1.3);
+    this.sign('كوبري النصر العائم',-289,12,4000,1.3);
     this.sign('جامعة بورسعيد',-2754,16,660,1.2);
     this.sign('ستاد النادي المصري',-1297,16,-690,1.2);
     this.sign('مساكن الصفا',-3641,14,1704,1);this.sign('مساكن المروة',-4005,14,1180,1);
     // Airport runway + terminal (El Gamil, west)
     const runway=new THREE.Mesh(new THREE.PlaneGeometry(2349,45),this.asphaltMat);
-    runway.rotation.x=-Math.PI/2;runway.rotation.z=-0.275;runway.position.set(-6188,0.08,-1595);this.chunkGroup(-6188,-1595).add(runway);
-    this.sign('مطار بورسعيد الجميل',-6188,18,-1450,1.4);
+    runway.rotation.x=-Math.PI/2;runway.rotation.z=-0.275;runway.position.set(-5910,0.08,-1756);this.chunkGroup(-5910,-1756).add(runway);
+    this.sign('مطار بورسعيد الجميل',-5910,18,-1600,1.4);
     // Big ship in canal
     this.ship=new THREE.Group();
     const sh=new THREE.Mesh(new THREE.BoxGeometry(34,12,260),new THREE.MeshStandardMaterial({color:0x7a2e2e,roughness:0.7}));sh.position.y=4;this.ship.add(sh);
