@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r24 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r25 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -597,7 +597,7 @@ function finishJob() {
   if (!job.dropoff) return;
   audio.door();
   const tip = job.patience > 72 ? Math.round(job.fare * 0.22 / 5) * 5 : job.patience > 45 ? Math.round(job.fare * 0.1 / 5) * 5 : 0;
-  const total = job.fare + tip;
+  job.fare = Math.round(job.fare); const total = job.fare + tip;
   save.money += total; save.trips += 1; save.xp += 55 + Math.round(job.distance * 0.22);
   save.food = clamp(save.food - 2.5, 0, 100);
   audio.cash(); window.setTimeout(() => audio.success(), 260);
@@ -1227,15 +1227,19 @@ function drawMinimap() {
 let last = performance.now(), fpsAvg = 60, frameCount = 0, saveTimer = 0, hudTimer = 0, mapTimer = 0, qualityTimer = 0;
 function loop(now: number) {
   requestAnimationFrame(loop);
-  const rawDt = Math.min((now - last) / 1000, 0.05); last = now;
+  const rawDt = Math.min((now - last) / 1000, 0.12); last = now;
   const dt = paused || panelOpen ? 0 : rawDt;
   fpsAvg = lerp(fpsAvg, 1 / Math.max(rawDt, 0.001), 0.04);
   frameCount++;
   if (dt > 0 && started) {
-    if (player.mode === 'drive') updateDriving(dt); else updateWalking(dt);
-    updateTraffic(dt, now / 1000);
-    updatePeds(dt);
-    updateJob(dt);
+    const steps = Math.max(1, Math.ceil(dt / 0.033));
+    const stepDt = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      if (player.mode === 'drive') updateDriving(stepDt); else updateWalking(stepDt);
+      updateTraffic(stepDt, now / 1000);
+      updatePeds(stepDt);
+      updateJob(stepDt);
+    }
     if (hero && player.mode === 'drive') { hero.update(dt); poseHeroHands(); }
     saveTimer += dt;
     if (saveTimer > 6) { saveTimer = 0; persist(); }
