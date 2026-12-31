@@ -59,6 +59,7 @@ export class City {
     this.makeBuildings();
     this.makeLandmarks();
     this.makeStreetFurniture();
+    this.makeEgyptianDetails();
     this.flushGeometry();
   }
 
@@ -681,6 +682,84 @@ export class City {
       const x = 118 + i * 2.2, z = 24 + Math.sin(i) * 0.4;
       this.box(i % 2 ? 'orangePaint' : 'whitePaint', 2, 0.75, 0.25, x, 0.65, z, 0.05);
       this.cyl('orangePaint', 0.06, 0.28, 0.72, x + 0.8, 0.42, z + 1.5, 10);
+    }
+  }
+
+  private makeEgyptianDetails() {
+    // Arabic directional road signs
+    const signs: [string, number, number, number][] = [
+      ['الكورنيش ←', -104, -18, Math.PI / 2], ['وسط البلد ↑', -58, 34, 0], ['السوق →', 34, 42, 0],
+      ['الحي القديم →', 176, -18, 0], ['الضفة التانية ←', -96, -52, Math.PI / 2], ['المستشفى ↑', 86, -76, 0],
+      ['موقف الميكروباص', 132, 96, 0], ['محطة المترو', 28, -22, 0],
+    ];
+    for (const [text, x, z, rot] of signs) {
+      this.cyl('steel', 0.07, 0.09, 3.6, x, 1.8, z, 8);
+      const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 256;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#075985'; ctx.fillRect(0, 0, 1024, 256);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 12; ctx.strokeRect(12, 12, 1000, 232);
+      ctx.fillStyle = '#fff'; ctx.font = '900 104px Tahoma, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 512, 132, 940);
+      const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4),
+        new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, side: THREE.DoubleSide }));
+      mesh.position.set(x, 3.65, z); mesh.rotation.y = rot; mesh.castShadow = true; this.group.add(mesh);
+      this.colliders.push({ x, z, hw: 0.25, hd: 0.25, rot: 0 });
+    }
+    // Laundry lines across alleys and balconies
+    const cloth = ['whitePaint', 'redPaint', 'bluePaint', 'yellowPaint', 'greenPaint', 'pinkPaint', 'tealPaint'];
+    for (let i = 0; i < 42; i++) {
+      const x = -78 + rand() * 285, z = -160 + rand() * 325, y = 7 + rand() * 13, len = 5 + rand() * 7, rot = rand() * Math.PI;
+      this.box('blackMetal', len, 0.025, 0.025, x, y, z, rot);
+      const pieces = 3 + Math.floor(rand() * 4);
+      for (let j = 0; j < pieces; j++) {
+        const along = -len / 2 + (j + 0.5) * (len / pieces);
+        const px = x + Math.cos(rot) * along, pz = z - Math.sin(rot) * along;
+        this.plane(pick(cloth), 0.72, 0.95, px, y - 0.5, pz, rot + Math.PI / 2);
+      }
+    }
+    // Street carts: ful, tea, juice, newspapers
+    const carts: [number, number, number, number][] = [
+      [-72, 48, 0.2, 13], [18, 64, -0.15, 7], [66, 44, 0.1, 1], [154, 102, 0, 8],
+      [-108, 96, Math.PI / 2, 12], [214, 28, Math.PI / 2, 22], [-216, -8, Math.PI / 2, 12],
+    ];
+    for (const [x, z, rot, signIdx] of carts) {
+      this.box('steel', 2.5, 1.05, 1.35, x, 0.82, z, rot);
+      this.box('wood', 2.7, 0.12, 1.55, x, 1.42, z, rot);
+      for (const s of [-0.95, 0.95]) {
+        const p = this.local(x, z, rot, s, 0.72);
+        this.cyl('blackMetal', 0.34, 0.34, 0.12, p.x, 0.34, p.z, 14, 0, Math.PI / 2);
+      }
+      for (const [lx, lz] of [[-1.15, -0.6], [1.15, -0.6], [-1.15, 0.6], [1.15, 0.6]] as const) {
+        const p = this.local(x, z, rot, lx, lz); this.cyl('steel', 0.04, 0.04, 1.55, p.x, 2.1, p.z, 6);
+      }
+      this.box(pick(['redPaint', 'tealPaint', 'yellowPaint', 'greenPaint']), 3.0, 0.1, 1.9, x, 2.92, z, rot);
+      const sp = this.local(x, z, rot, 0, 0.72);
+      this.plane('signs', 2.35, 0.62, sp.x, 1.02, sp.z, rot, 0, signIdx);
+      for (let i = 0; i < 6; i++) {
+        const p = this.local(x, z, rot, -1 + i * 0.4, 0.25);
+        this.cyl(pick(['orangePaint', 'yellowPaint', 'greenPaint', 'steel']), 0.13, 0.13, 0.34, p.x, 1.66, p.z, 10);
+      }
+      this.colliders.push({ x, z, hw: 1.45, hd: 0.85, rot });
+    }
+    // Gas cylinders, crates and sidewalk planters
+    for (let i = 0; i < 55; i++) {
+      const e = pick(this.edges); if (e.kind === 'bridge') continue;
+      const a = this.nodes[e.a], b = this.nodes[e.b], t = 0.08 + rand() * 0.84;
+      const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz) || 1, side = rand() < 0.5 ? -1 : 1;
+      const x = a.x + dx * t + (-dz / len) * side * (e.width / 2 + 2.1);
+      const z = a.z + dz * t + (dx / len) * side * (e.width / 2 + 2.1);
+      if (rand() < 0.45) this.cyl('bluePaint', 0.24, 0.24, 0.95, x, 0.5, z, 12);
+      else if (rand() < 0.55) this.box('wood', 0.9, 0.65, 0.9, x, 0.36, z, rand());
+      else { this.box('concrete', 1.25, 0.55, 1.25, x, 0.3, z, rand()); this.sphere('leaf', 0.72, x, 0.95, z, 0.75); }
+    }
+    // Egyptian flags on corniche and bridge
+    for (let z = -180; z <= 190; z += 46) {
+      if (Math.abs(z + 39) < 16) continue;
+      this.cyl('steel', 0.06, 0.08, 8.5, -119, 4.25, z, 8);
+      this.box('redPaint', 2.5, 0.52, 0.05, -117.7, 7.85, z);
+      this.box('whitePaint', 2.5, 0.52, 0.05, -117.7, 7.33, z);
+      this.box('curbBlack', 2.5, 0.52, 0.05, -117.7, 6.81, z);
     }
   }
 
