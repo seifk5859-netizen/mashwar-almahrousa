@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r4 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r5 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -129,16 +129,19 @@ async function init() {
   setProgress(6, 'بنبني المدينة والكورنيش والكوبري');
   city = new City(); scene.add(city.group);
   setProgress(24, 'إضاءة الشمس والسماء');
-  try {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const hdr = await new RGBELoader().loadAsync(assetUrl('assets/textures/sky-sunrise.hdr'));
-    scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    scene.environmentIntensity = 0.55;
-    hdr.dispose(); pmrem.dispose();
-  } catch (err) { logEvent(`HDRI failed ${String(err)}`); }
+  void (async () => {
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const hdr = await new RGBELoader().loadAsync(assetUrl('assets/textures/sky-sunrise.hdr'));
+      scene.environment = pmrem.fromEquirectangular(hdr).texture;
+      scene.environmentIntensity = 0.55;
+      hdr.dispose(); pmrem.dispose(); logEvent('HDRI streamed');
+    } catch (err) { logEvent(`HDRI failed ${String(err)}`); }
+  })();
   await city.loadModels(label => setProgress(34, label));
   setProgress(44, 'عربيات الشارع والمرور');
-  const trafficFiles = [...new Set(TRAFFIC_MODELS.map(m => `${m}.glb`))];
+  const initialTraffic = TRAFFIC_MODELS.slice(0, 13);
+  const trafficFiles = [...new Set(initialTraffic.map(m => `${m}.glb`))];
   await Promise.all(trafficFiles.map(f => loadVehicleTemplate(f).catch(err => { logEvent(`vehicle ${f} failed ${String(err)}`); return null; })));
   setProgress(62, 'عربيات الجراج');
   await Promise.all(VEHICLES.map(v => loadVehicleTemplate(v.file)));
@@ -151,6 +154,7 @@ async function init() {
   makeMarkerAndRoute(); makeAtmosphere();
   setProgress(92, 'مرور ومشاة في الشارع');
   await spawnTrafficAndPeds();
+  void Promise.all(TRAFFIC_MODELS.slice(13).map(m => loadVehicleTemplate(`${m}.glb`).catch(() => null))).then(() => logEvent('extra traffic models streamed'));
   setProgress(100, 'المدينة جاهزة');
   $('loading-title').textContent = 'يلا بينا على المشوار؟';
   $('start-btn').classList.remove('hidden');
@@ -204,7 +208,7 @@ async function setPlayerVehicle(def: VehicleDef, announce = true) {
 }
 async function spawnTrafficAndPeds() {
   const counts = qualityCounts();
-  const models = TRAFFIC_MODELS;
+  const models = TRAFFIC_MODELS.slice(0, 13);
   for (let i = 0; i < counts.traffic + 10; i++) {
     const parked = i >= counts.traffic;
     const model = models[Math.floor(Math.random() * models.length)];

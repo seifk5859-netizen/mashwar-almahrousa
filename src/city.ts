@@ -67,7 +67,7 @@ export class City {
     onProgress('نخل الكورنيش والأكشاك');
     await this.makePalmsAndKiosks();
     onProgress('أفق المدينة');
-    await this.makeDistantCity();
+    void this.makeDistantCity();
   }
 
   private texture(name: string, repeat = 1, srgb = true) {

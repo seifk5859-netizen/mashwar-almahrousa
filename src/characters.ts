@@ -20,14 +20,18 @@ export async function loadCharacters(onProgress: (label: string) => void) {
     loader.loadAsync(assetUrl('assets/models/characters/rocketbox-anims-female.glb')),
   ]);
   maleClips = male.animations; femaleClips = female.animations;
-  await Promise.all(CHARACTER_FILES.map(async file => {
+  const initial = CHARACTER_FILES.slice(0, 8);
+  const loadOne = async (file: string) => {
     const gltf = await loader.loadAsync(assetUrl(`assets/models/characters/${file}.glb`));
     gltf.scene.traverse(o => {
       const mesh = o as THREE.Mesh;
       if (mesh.isMesh) { mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; }
     });
     templates.set(file, gltf.scene);
-  }));
+  };
+  await Promise.all(initial.map(loadOne));
+  // Remaining Rocketbox characters stream in after the game is playable.
+  void Promise.all(CHARACTER_FILES.slice(8).map(loadOne)).catch(err => console.warn('character stream failed', err));
 }
 export class Character {
   group = new THREE.Group();
@@ -62,5 +66,6 @@ export class Character {
   update(dt: number) { this.mixer.update(dt); }
 }
 export function randomCharacterFile() {
-  return CHARACTER_FILES[1 + Math.floor(Math.random() * (CHARACTER_FILES.length - 1))];
+  const loaded = [...templates.keys()].filter(f => f !== 'Male_Adult_17');
+  return loaded.length ? loaded[Math.floor(Math.random() * loaded.length)] : 'Male_Adult_03';
 }
