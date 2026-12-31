@@ -106,7 +106,12 @@ const job = {
   state: 'none' as JobState, kind: 'taxi' as 'taxi' | 'delivery', pickup: null as Poi | null, dropoff: null as Poi | null,
   passenger: null as Character | null, fare: 0, distance: 0, timer: 0.8, boardT: 0, name: '', patience: 100,
 };
-const passengerNames = ['الحاج محمود', 'أستاذة سارة', 'عم حسن', 'كابتن وليد', 'مدام نادية', 'الشاب كريم', 'الحاجة فاطمة', 'دكتور عمر'];
+const passengers: { name: string; gender: 'male' | 'female' }[] = [
+  { name: 'الحاج محمود', gender: 'male' }, { name: 'أستاذة سارة', gender: 'female' },
+  { name: 'عم حسن', gender: 'male' }, { name: 'كابتن وليد', gender: 'male' },
+  { name: 'مدام نادية', gender: 'female' }, { name: 'الشاب كريم', gender: 'male' },
+  { name: 'الحاجة فاطمة', gender: 'female' }, { name: 'دكتور عمر', gender: 'male' },
+];
 let marker: THREE.Group;
 let routeLine: THREE.Line;
 let routeTimer = 0;
@@ -165,8 +170,8 @@ async function init() {
 }
 function makeMarkerAndRoute() {
   marker = new THREE.Group();
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.05, 16, 20, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xffbe40, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.72, 15, 18, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffbe40, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }));
   beam.position.y = 9; marker.add(beam);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.14, 10, 40), new THREE.MeshBasicMaterial({ color: 0xffbe40 }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.25; marker.add(ring);
@@ -542,10 +547,10 @@ function newJob() {
   job.dropoff = randomPoi(job.pickup);
   job.distance = dist2d(job.pickup.x, job.pickup.z, job.dropoff.x, job.dropoff.z);
   job.fare = Math.round((18 + job.distance * 0.16 + Math.random() * 14) / 5) * 5;
-  job.state = 'toPickup'; job.patience = 100; job.name = passengerNames[Math.floor(Math.random() * passengerNames.length)];
+  job.state = 'toPickup'; job.patience = 100; const passenger = passengers[Math.floor(Math.random() * passengers.length)]; job.name = passenger.name;
   if (job.passenger) { scene.remove(job.passenger.group); job.passenger = null; }
   if (job.kind === 'taxi') {
-    job.passenger = new Character(randomCharacterFile());
+    job.passenger = new Character(randomCharacterFile(passenger.gender));
     job.passenger.group.position.set(job.pickup.x, 0, job.pickup.z);
     job.passenger.play('wave');
     scene.add(job.passenger.group);

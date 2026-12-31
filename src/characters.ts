@@ -65,7 +65,11 @@ export class Character {
   }
   update(dt: number) { this.mixer.update(dt); }
 }
-export function randomCharacterFile() {
-  const loaded = [...templates.keys()].filter(f => f !== 'Male_Adult_17');
+export function randomCharacterFile(gender?: 'male' | 'female') {
+  let loaded = [...templates.keys()].filter(f => f !== 'Male_Adult_17');
+  if (gender) {
+    const matching = loaded.filter(f => gender === 'female' ? /Female/.test(f) : /Male/.test(f) && !/Female/.test(f));
+    if (matching.length) loaded = matching;
+  }
   return loaded.length ? loaded[Math.floor(Math.random() * loaded.length)] : 'Male_Adult_03';
 }
