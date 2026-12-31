@@ -8,6 +8,7 @@ export class GameAudio {
   private noiseGain?: GainNode;
   enabled = true;
   private lastIndicator = 0;
+  radioOn = false; private radioTimer?: number; private radioStep = 0;
 
   init() {
     if (this.ctx) { void this.ctx.resume(); return; }
@@ -94,5 +95,24 @@ export class GameAudio {
   }
   bump() { this.tone(82, 0.14, 'sine', 0.11, 0, 48); }
   ui() { this.tone(740, 0.07, 'triangle', 0.045); }
+  toggleRadio() {
+    this.init();
+    this.radioOn = !this.radioOn;
+    if (!this.radioOn) { if (this.radioTimer) window.clearInterval(this.radioTimer); return false; }
+    const scale = [293.66, 311.13, 370, 392, 440, 466.16, 554.37, 587.33];
+    const pattern = [0, 2, 4, 3, 4, 6, 4, 2, 1, 2, 4, 5, 4, 3, 2, 0];
+    const playStep = () => {
+      if (!this.radioOn) return;
+      const note = scale[pattern[this.radioStep % pattern.length]];
+      this.tone(note, 0.34, 'triangle', 0.045);
+      this.tone(note * 2, 0.16, 'sine', 0.016);
+      if (this.radioStep % 4 === 0) this.tone(82, 0.18, 'sine', 0.09, 0, 48);
+      if (this.radioStep % 4 === 2) this.tone(190, 0.07, 'square', 0.018);
+      this.radioStep++;
+    };
+    playStep();
+    this.radioTimer = window.setInterval(playStep, 285);
+    return true;
+  }
   pickup() { this.tone(660, 0.12, 'triangle', 0.06); this.tone(880, 0.16, 'triangle', 0.06, 0.09); }
 }

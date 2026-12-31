@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r5 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r6 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -797,6 +797,48 @@ function logPanel() {
     catch { toast('انسخه يدويًا من الشاشة'); }
   };
 }
+function phonePanel() {
+  const target = job.state === 'toPickup' ? job.pickup : job.state === 'toDropoff' ? job.dropoff : null;
+  openPanel('📱 موبايل الأسطى', `
+    <div style="display:grid;gap:12px;text-align:right">
+      <div class="garage-card"><h3>${job.state === 'none' ? 'مفيش مشوار دلوقتي' : job.kind === 'taxi' ? `مشوار ${job.name}` : 'طلب توصيل'}</h3>
+      <p>${target ? `الوجهة: ${target.icon} ${target.name}` : 'استنى زبون أو اختار مكان من الخريطة.'}</p>
+      <p>💰 ${fmt(save.money)} جنيه · ⭐ مستوى ${fmt(levelOf())} · 🚕 ${fmt(save.trips)} مشوار</p></div>
+      <button id="phone-radio" class="primary">${audio.radioOn ? '📻 اقفل الراديو' : '📻 شغّل راديو المحروسة'}</button>
+      <button id="phone-map">🗺️ الخريطة الكبيرة</button>
+      <button id="phone-garage">🚖 الجراج</button>
+      <button id="phone-settings">⚙️ الإعدادات</button>
+      <div class="garage-card"><h3>📩 رسايل</h3><p>القهوة: الشاي جاهز يا أسطى ☕</p><p>الورشة: عدّي علينا لو العربية محتاجة صيانة 🔧</p></div>
+    </div>`);
+  $('phone-radio').onclick = () => { const on = audio.toggleRadio(); toast(on ? '📻 راديو المحروسة شغال' : '📻 قفلت الراديو'); phonePanel(); };
+  $('phone-map').onclick = mapPanel;
+  $('phone-garage').onclick = garagePanel;
+  $('phone-settings').onclick = settingsPanel;
+}
+function mapPanel() {
+  openPanel('🗺️ خريطة المحروسة', `<canvas id="big-map" width="860" height="620" style="width:100%;border-radius:18px;background:#12384a"></canvas>
+    <p style="text-align:center">النقطة الصفرا هي وجهتك، والسهم هو عربيتك.</p>`);
+  const c = $('big-map') as unknown as HTMLCanvasElement;
+  const ctx = c.getContext('2d')!;
+  const mapX = (x: number) => (x + 290) / 580 * c.width;
+  const mapY = (z: number) => (z + 240) / 480 * c.height;
+  ctx.fillStyle = '#146b7a'; ctx.fillRect(mapX(-198), 0, 70 / 580 * c.width, c.height);
+  ctx.strokeStyle = 'rgba(255,255,255,.82)'; ctx.lineCap = 'round';
+  for (const e of city.edges) {
+    const a = city.nodes[e.a], b = city.nodes[e.b];
+    ctx.lineWidth = Math.max(2, e.width * 0.55);
+    ctx.beginPath(); ctx.moveTo(mapX(a.x), mapY(a.z)); ctx.lineTo(mapX(b.x), mapY(b.z)); ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  for (const poi of city.pois) {
+    ctx.font = '24px Arial'; ctx.fillText(poi.icon, mapX(poi.x), mapY(poi.z));
+    ctx.font = '700 15px Tahoma, Arial'; ctx.fillStyle = '#fff'; ctx.fillText(poi.name, mapX(poi.x), mapY(poi.z) + 24);
+  }
+  const target = job.state === 'toPickup' ? job.pickup : job.state === 'toDropoff' ? job.dropoff : null;
+  if (target) { ctx.fillStyle = '#ffbe40'; ctx.beginPath(); ctx.arc(mapX(target.x), mapY(target.z), 13, 0, Math.PI * 2); ctx.fill(); }
+  ctx.save(); ctx.translate(mapX(player.pos.x), mapY(player.pos.z)); ctx.rotate(-player.heading + Math.PI);
+  ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(10, 12); ctx.lineTo(0, 6); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore();
+}
 function pausePanel() {
   openPanel('⏸️ استراحة', `<div style="display:grid;gap:12px">
     <button id="resume-btn" class="primary big">▶ كمّل المشوار</button>
@@ -835,6 +877,7 @@ function bindInput() {
   $('horn-btn').onclick = () => { audio.init(); audio.horn(false); };
   $('action-btn').onclick = doAction;
   $('walk-action').onclick = doAction;
+  $('phone-btn').onclick = phonePanel;
   $('camera-btn').onclick = cycleCamera;
   $('pause-btn').onclick = pausePanel;
   $('log-btn').onclick = logPanel;
@@ -863,6 +906,9 @@ function bindInput() {
     if (k === ' ') input.handbrake = true;
     if (k === 'f' || k === 'enter') doAction();
     if (k === 'c') cycleCamera();
+    if (k === 'p') phonePanel();
+    if (k === 'm') mapPanel();
+    if (k === 'r') { const on = audio.toggleRadio(); toast(on ? '📻 راديو المحروسة شغال' : '📻 قفلت الراديو'); }
     if (k === 'h') { audio.init(); audio.horn(e.shiftKey); }
     if (k === 'q') player.gearIndex = clamp(player.gearIndex - 1, 0, 6);
     if (k === 'e') player.gearIndex = clamp(player.gearIndex + 1, 0, 6);
