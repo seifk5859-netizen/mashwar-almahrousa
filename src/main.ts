@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r6 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r7 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -480,6 +480,20 @@ function updateDriving(dt: number) {
     save.fuel = clamp(save.fuel - dt * (0.025 + gas * 0.075 + Math.abs(player.speed) / vehicleDef.topSpeed * 0.035), 0, 100);
     save.food = clamp(save.food - dt * 0.012, 0, 100);
   }
+  speedCameraCooldown = Math.max(0, speedCameraCooldown - dt);
+  if (speedCameraCooldown === 0 && Math.abs(player.speed) * 3.6 > 82) {
+    for (const [cx, cz] of [[54, -4], [-125, 39], [102, 52], [8, -58]] as const) {
+      if (dist2d(player.pos.x, player.pos.z, cx, cz) < 18) {
+        speedCameraCooldown = 20;
+        const fine = Math.min(save.money, 60);
+        save.money -= fine;
+        toast(`📸 رادار! سرعة ${fmt(Math.abs(player.speed) * 3.6)} كم/س، غرامة ${fmt(fine)} جنيه`, 3400);
+        audio.crash(0.35); persist(); updateHud();
+        logEvent(`SPEED CAMERA fine=${fine}`);
+        break;
+      }
+    }
+  }
   audio.updateEngine(player.rpm, gas, clamp(Math.abs(player.speed) / vehicleDef.topSpeed, 0, 1), true);
 }
 function updateWalking(dt: number) {
@@ -558,6 +572,7 @@ function finishJob() {
   save.food = clamp(save.food - 2.5, 0, 100);
   audio.cash(); window.setTimeout(() => audio.success(), 260);
   toast(`✅ وصلت! +${fmt(total)} جنيه${tip ? ` (منها بقشيش ${fmt(tip)})` : ''}`, 3600);
+  if (job.kind === 'taxi') window.setTimeout(() => toast(`💬 ${job.name}: تسلم إيدك يا أسطى، سواقة نضيفة`), 900);
   objective('🎉 مشوار خلص، استنى اللي بعده');
   logEvent(`JOB DONE total=${total} money=${save.money} trips=${save.trips}`);
   if (job.passenger) {
@@ -593,6 +608,7 @@ function updateJob(dt: number) {
       objective(`📍 وصّل ${job.name} إلى ${job.dropoff!.icon} ${job.dropoff!.name}`);
       marker.position.set(job.dropoff!.x, city.groundHeight(job.dropoff!.x, job.dropoff!.z), job.dropoff!.z);
       $('fare').classList.remove('hidden'); audio.door();
+      toast(`💬 ${job.name}: ${['على مهلك يا أسطى، أنا مستعجل شوية', 'الدنيا زحمة النهاردة، ربنا يستر', 'شغّل الراديو لو سمحت', 'أنا حافظ الطريق، هقولك على المختصر'][Math.floor(Math.random() * 4)]}`);
     }
   }
   if (job.state === 'toDropoff') {
@@ -808,12 +824,28 @@ function phonePanel() {
       <button id="phone-map">🗺️ الخريطة الكبيرة</button>
       <button id="phone-garage">🚖 الجراج</button>
       <button id="phone-settings">⚙️ الإعدادات</button>
+      <button id="phone-photo">📸 صورة للذكرى</button>
+      <div class="garage-card"><h3>🏅 إنجازات</h3>
+      <p>${save.trips >= 1 ? '✅' : '⬜'} أول مشوار · ${save.trips >= 10 ? '✅' : '⬜'} ١٠ مشاوير · ${save.trips >= 30 ? '✅' : '⬜'} أسطورة الشارع</p>
+      <p>${save.money >= 1000 ? '✅' : '⬜'} أول ألف · ${save.money >= 6000 ? '✅' : '⬜'} صاحب البيك أب · ${levelOf() >= 5 ? '✅' : '⬜'} مستوى ٥</p></div>
       <div class="garage-card"><h3>📩 رسايل</h3><p>القهوة: الشاي جاهز يا أسطى ☕</p><p>الورشة: عدّي علينا لو العربية محتاجة صيانة 🔧</p></div>
     </div>`);
   $('phone-radio').onclick = () => { const on = audio.toggleRadio(); toast(on ? '📻 راديو المحروسة شغال' : '📻 قفلت الراديو'); phonePanel(); };
   $('phone-map').onclick = mapPanel;
   $('phone-garage').onclick = garagePanel;
   $('phone-settings').onclick = settingsPanel;
+  $('phone-photo').onclick = () => {
+    closePanel();
+    window.setTimeout(() => {
+      renderer.render(scene, camera);
+      const a = document.createElement('a');
+      a.download = 'mashwar-almahrousa.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      toast('📸 اتحفظت الصورة');
+      logEvent('PHOTO saved');
+    }, 120);
+  };
 }
 function mapPanel() {
   openPanel('🗺️ خريطة المحروسة', `<canvas id="big-map" width="860" height="620" style="width:100%;border-radius:18px;background:#12384a"></canvas>
@@ -937,6 +969,7 @@ function bindInput() {
 }
 
 let deferredInstall: Event | null = null;
+let speedCameraCooldown = 0;
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); deferredInstall = e; $('install-btn').classList.remove('hidden');
 });
