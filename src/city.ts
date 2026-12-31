@@ -244,7 +244,7 @@ export class City {
   }
 
   private chunkKey(mat: string, x: number, z: number) {
-    return `${mat}|${Math.floor((x + 300) / 85)}|${Math.floor((z + 260) / 85)}`;
+    return `${mat}|${Math.floor((x + 300) / 130)}|${Math.floor((z + 260) / 130)}`;
   }
   private pushGeo(mat: string, geo: THREE.BufferGeometry, x = 0, z = 0) {
     const key = this.chunkKey(mat, x, z);

@@ -52,6 +52,17 @@ function prepare(scene: THREE.Group) {
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
     }
     if (!geo.attributes.normal) geo.computeVertexNormals();
+    for (const name of ['position', 'normal', 'uv']) {
+      const attr = geo.attributes[name] as THREE.BufferAttribute;
+      const values = new Float32Array(attr.count * attr.itemSize);
+      for (let i = 0; i < attr.count; i++) {
+        values[i * attr.itemSize] = attr.getX(i);
+        if (attr.itemSize > 1) values[i * attr.itemSize + 1] = attr.getY(i);
+        if (attr.itemSize > 2) values[i * attr.itemSize + 2] = attr.getZ(i);
+        if (attr.itemSize > 3) values[i * attr.itemSize + 3] = attr.getW(i);
+      }
+      geo.setAttribute(name, new THREE.Float32BufferAttribute(values, attr.itemSize));
+    }
     const determinant = mesh.matrixWorld.determinant();
     geo.applyMatrix4(mesh.matrixWorld);
     if (determinant < 0) {

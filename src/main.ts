@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r13 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r14 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -263,7 +263,7 @@ function applyQuality(first = false) {
   const base = q === 'low' ? 1 : q === 'high' ? 1.75 : 1.35;
   dynamicPixelRatio = Math.min(devicePixelRatio || 1, base);
   renderer.setPixelRatio(dynamicPixelRatio);
-  const shadow = q === 'low' ? 1024 : 2048;
+  const shadow = q === 'low' ? 512 : 2048;
   if (sun.shadow.mapSize.x !== shadow) {
     sun.shadow.mapSize.set(shadow, shadow);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
