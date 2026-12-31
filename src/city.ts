@@ -164,6 +164,37 @@ export class City {
     winTex.colorSpace = THREE.SRGBColorSpace; winTex.anisotropy = 8;
     const winMat = new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.42, metalness: 0.08, emissive: 0x332211, emissiveMap: winTex, emissiveIntensity: 0.22 });
     winMat.name = 'windows'; M.set('windows', winMat);
+    // Shopfront atlas: lit interior, shelves, posters and glass reflections
+    const shopCanvas = document.createElement('canvas'); shopCanvas.width = 1024; shopCanvas.height = 256;
+    const sctx = shopCanvas.getContext('2d')!;
+    const shopBg = ['#3b2d20', '#20313a', '#33241f', '#263326'];
+    const goods = ['#d97706', '#dc2626', '#16a34a', '#2563eb', '#eab308', '#f5f5f4'];
+    for (let v = 0; v < 4; v++) {
+      const x = v * 256;
+      sctx.fillStyle = shopBg[v]; sctx.fillRect(x, 0, 256, 256);
+      sctx.fillStyle = 'rgba(255,190,90,.2)'; sctx.fillRect(x, 0, 256, 52);
+      for (let shelf = 0; shelf < 3; shelf++) {
+        const y = 78 + shelf * 58;
+        sctx.fillStyle = '#17120e'; sctx.fillRect(x + 18, y + 34, 220, 8);
+        for (let item = 0; item < 11; item++) {
+          sctx.fillStyle = goods[(item + shelf + v) % goods.length];
+          const iw = 10 + ((item * 7 + v * 3) % 9), ih = 22 + ((item * 5 + shelf) % 13);
+          sctx.fillRect(x + 24 + item * 20, y + 34 - ih, iw, ih);
+        }
+      }
+      sctx.fillStyle = 'rgba(255,255,255,.86)'; sctx.fillRect(x + 196, 24, 42, 58);
+      sctx.fillStyle = goods[v]; sctx.fillRect(x + 202, 32, 30, 26);
+      sctx.fillStyle = '#111827'; sctx.font = '900 17px Tahoma, Arial'; sctx.textAlign = 'center';
+      sctx.fillText('عرض', x + 217, 74);
+      sctx.fillStyle = 'rgba(190,225,235,.2)';
+      sctx.beginPath(); sctx.moveTo(x + 30, 256); sctx.lineTo(x + 118, 0); sctx.lineTo(x + 158, 0); sctx.lineTo(x + 70, 256); sctx.closePath(); sctx.fill();
+      sctx.strokeStyle = 'rgba(20,20,20,.9)'; sctx.lineWidth = 10; sctx.strokeRect(x + 5, 5, 246, 246);
+      sctx.fillStyle = 'rgba(20,20,20,.9)'; sctx.fillRect(x + 124, 0, 8, 256);
+    }
+    const shopTex = new THREE.CanvasTexture(shopCanvas);
+    shopTex.colorSpace = THREE.SRGBColorSpace; shopTex.anisotropy = 8;
+    const shopMat = new THREE.MeshStandardMaterial({ map: shopTex, roughness: 0.38, emissive: 0x442200, emissiveMap: shopTex, emissiveIntensity: 0.32 });
+    shopMat.name = 'shopfronts'; M.set('shopfronts', shopMat);
     for (const [name, color] of [['lightRed', 0xff2a1a], ['lightYellow', 0xffb020], ['lightGreen', 0x22dd66], ['lampHead', 0xffe6a3]] as const) {
       const mat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: color, emissiveIntensity: 0.15, roughness: 0.4 });
       this.lightMats[name] = mat; M.set(name, mat);
@@ -544,7 +575,7 @@ export class City {
       const sp = this.local(x, z, rot, 0, d / 2 + 0.14);
       this.plane('signs', Math.min(w * 0.92, 11), 1.15, sp.x, 3.55, sp.z, rot, 0, signIdx);
       const gp = this.local(x, z, rot, 0, d / 2 + 0.08);
-      this.plane('glassLight', w * 0.82, 2.45, gp.x, 1.35, gp.z, rot);
+      this.planeAtlas('shopfronts', w * 0.82, 2.45, gp.x, 1.35, gp.z, rot, Math.floor(rand() * 4), 4, 1);
       const ap = this.local(x, z, rot, 0, d / 2 + 0.95);
       this.box(pick(['redPaint', 'tealPaint', 'yellowPaint', 'greenPaint', 'orangePaint']), w * 0.88, 0.12, 1.9, ap.x, 2.95, ap.z, rot);
       for (let i = 0; i < Math.floor(w / 3); i++) {
