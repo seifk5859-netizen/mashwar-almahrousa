@@ -80,7 +80,18 @@ function prepare(scene: THREE.Group) {
     if (lowName.includes('glass') || lowName.includes('transperent') || lowName.includes('transparent')) {
       mat.transparent = true; mat.opacity = Math.min(mat.opacity || 1, 0.42); mat.depthWrite = false;
     }
-    if ('envMapIntensity' in mat) mat.envMapIntensity = 0.85;
+    if ('envMapIntensity' in mat) mat.envMapIntensity = 1.0;
+    if (lowName.includes('bodymat') || lowName === 'body' || lowName.endsWith('_body')) {
+      mat.metalness = Math.min(mat.metalness ?? 0, 0.16);
+      mat.roughness = Math.max(mat.roughness ?? 0.3, 0.34);
+      mat.aoMap = null; mat.metalnessMap = null;
+      const physical = mat as THREE.MeshPhysicalMaterial;
+      if ('clearcoat' in physical) physical.clearcoat = Math.min(physical.clearcoat || 0, 0.35);
+    }
+    if (lowName.includes('interior') || lowName.includes('bottom') || lowName.includes('tire')) {
+      mat.metalness = 0; mat.roughness = Math.max(mat.roughness ?? 0.8, 0.82);
+      mat.aoMap = null; mat.metalnessMap = null;
+    }
     const mesh = new THREE.Mesh(merged, mat);
     mesh.castShadow = !mat.transparent; mesh.receiveShadow = true;
     if (mat.transparent) mesh.renderOrder = 3;

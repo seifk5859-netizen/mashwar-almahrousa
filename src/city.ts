@@ -329,6 +329,8 @@ export class City {
       geo.rotateX(-Math.PI / 2); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
     };
     ground('dirt', 620, 520, 0, 0, -0.08);
+    ground('sidewalk', 390, 400, 72, 0, -0.045);
+    ground('sidewalk', 74, 400, -232, 0, -0.045);
     ground('grass', 38, 470, -223, 0, -0.03);
     ground('sand', 58, 470, -268, 0, -0.02);
     ground('grass', 11, 470, -139, 0, -0.02);
@@ -460,7 +462,7 @@ export class City {
     if (rand() < 0.8) { const p = this.local(x, z, rot, (rand() - 0.5) * w * 0.55, (rand() - 0.5) * d * 0.5); this.cyl(pick(['blackMetal', 'bluePaint', 'whitePaint']), 0.75, 0.75, 1.25, p.x, h + 0.95, p.z, 12); }
     if (rand() < 0.65) { const p = this.local(x, z, rot, (rand() - 0.5) * w * 0.7, (rand() - 0.5) * d * 0.7); this.cyl('steel', 0.05, 0.05, 1.1, p.x, h + 0.8, p.z, 6); this.cyl('whitePaint', 0.55, 0.12, 0.22, p.x, h + 1.45, p.z, 12, 0.5); }
     if (rand() < 0.35) { const p = this.local(x, z, rot, 0, 0); this.box('corrugated', w * 0.45, 0.12, d * 0.4, p.x, h + 1.5, p.z, rot + 0.12); }
-    const shutterMat = pick(['tealPaint', 'brownPaint', 'greenPaint', 'bluePaint', 'cream']);
+    const shutterMat = pick(['tealPaint', 'brownPaint', 'greenPaint', 'cream', 'brownPaint']);
     const faces = [
       { nx: 0, nz: 1, width: w, rotY: rot }, { nx: 0, nz: -1, width: w, rotY: rot + Math.PI },
       { nx: 1, nz: 0, width: d, rotY: rot + Math.PI / 2 }, { nx: -1, nz: 0, width: d, rotY: rot - Math.PI / 2 },
@@ -519,7 +521,7 @@ export class City {
       this.box(pick(['redPaint', 'tealPaint', 'yellowPaint', 'greenPaint', 'orangePaint']), w * 0.88, 0.12, 1.9, ap.x, 2.95, ap.z, rot);
       for (let i = 0; i < Math.floor(w / 3); i++) {
         const cp = this.local(x, z, rot, -w / 2 + 1.4 + i * 2.7, d / 2 + 1.35);
-        this.box(pick(['wood', 'orangePaint', 'greenPaint', 'bluePaint']), 0.85, 0.62, 0.85, cp.x, 0.36, cp.z, rot + rand() * 0.4);
+        this.box(pick(['wood', 'wood', 'brownPaint', 'cream']), 0.85, 0.62, 0.85, cp.x, 0.36, cp.z, rot + rand() * 0.4);
         if (rand() < 0.6) this.cyl(pick(['bluePaint', 'redPaint', 'steel']), 0.32, 0.32, 0.9, cp.x + 0.65, 0.48, cp.z, 10);
       }
     }
