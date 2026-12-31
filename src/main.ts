@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r19 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r20 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -256,7 +256,7 @@ function qualityCounts() {
 function resolvedQuality() {
   if (quality !== 'auto') return quality;
   const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
-  return mobile ? 'medium' : 'high';
+  return mobile ? 'low' : 'medium';
 }
 function applyQuality(first = false) {
   const q = resolvedQuality();
@@ -872,13 +872,33 @@ function mapPanel() {
   ctx.save(); ctx.translate(mapX(player.pos.x), mapY(player.pos.z)); ctx.rotate(-player.heading + Math.PI);
   ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(10, 12); ctx.lineTo(0, 6); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore();
 }
+function resetVehicleToRoad() {
+  if (!city || player.mode !== 'drive') return;
+  let best: { x: number; z: number; heading: number; d: number } | null = null;
+  for (const e of city.edges) {
+    const a = city.nodes[e.a], b = city.nodes[e.b];
+    const abx = b.x - a.x, abz = b.z - a.z;
+    const len2 = abx * abx + abz * abz || 1;
+    const t = clamp(((player.pos.x - a.x) * abx + (player.pos.z - a.z) * abz) / len2, 0, 1);
+    const x = a.x + abx * t, z = a.z + abz * t;
+    const d = dist2d(player.pos.x, player.pos.z, x, z);
+    if (!best || d < best.d) best = { x, z, heading: Math.atan2(abx, abz), d };
+  }
+  if (!best) return;
+  const lane = 2.6;
+  player.pos.set(best.x + Math.cos(best.heading) * lane, city.groundHeight(best.x, best.z), best.z - Math.sin(best.heading) * lane);
+  player.heading = best.heading; player.speed = 0; player.steerAngle = 0;
+  closePanel(); toast('↩️ رجعناك على الطريق'); logEvent('RESET TO ROAD');
+}
 function pausePanel() {
   openPanel('⏸️ استراحة', `<div style="display:grid;gap:12px">
     <button id="resume-btn" class="primary big">▶ كمّل المشوار</button>
+    <button id="pause-reset">↩️ ارجع للطريق لو علقت</button>
     <button id="pause-garage">🚖 الجراج</button>
     <button id="pause-settings">⚙️ الإعدادات</button>
     <button id="pause-menu">🏠 القائمة الرئيسية</button></div>`);
   $('resume-btn').onclick = closePanel;
+  $('pause-reset').onclick = resetVehicleToRoad;
   $('pause-garage').onclick = garagePanel;
   $('pause-settings').onclick = settingsPanel;
   $('pause-menu').onclick = () => { closePanel(); started = false; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); updateMenuStats(); };
@@ -947,6 +967,7 @@ function bindInput() {
     if (k === 'e') player.gearIndex = clamp(player.gearIndex + 1, 0, 6);
     if (k === 'escape') panelOpen ? closePanel() : pausePanel();
     if (k === 'l') logPanel();
+    if (k === 't') resetVehicleToRoad();
     if (k === 'z') indicator = indicator === 1 ? 0 : 1;
     if (k === 'x') indicator = indicator === -1 ? 0 : -1;
   });

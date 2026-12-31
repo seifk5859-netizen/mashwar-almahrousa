@@ -559,7 +559,11 @@ export class City {
             this.box('concrete', face.nx !== 0 ? 1.25 : 2.0, 0.16, face.nz !== 0 ? 1.25 : 2.0, bp.x, y - 0.95, bp.z, rot);
             const rx = lx + face.nx * 1.18, rz = lz + face.nz * 1.18;
             const rp = this.local(x, z, rot, rx, rz);
-            this.box('blackMetal', face.nx !== 0 ? 0.06 : 2.0, 0.75, face.nz !== 0 ? 0.06 : 2.0, rp.x, y - 0.48, rp.z, rot);
+            for (const ry of [-0.82, -0.52, -0.22]) this.box('blackMetal', face.nx !== 0 ? 0.05 : 2.0, 0.055, face.nz !== 0 ? 0.05 : 2.0, rp.x, y + ry, rp.z, rot);
+            for (const off of [-0.9, -0.45, 0, 0.45, 0.9]) {
+              const vp = this.local(x, z, rot, lx + face.nx * 1.18 + (face.nz !== 0 ? off : 0), lz + face.nz * 1.18 + (face.nx !== 0 ? off : 0));
+              this.box('blackMetal', 0.045, 0.72, 0.045, vp.x, y - 0.52, vp.z, rot);
+            }
             if (rand() < 0.3) this.box(pick(['redPaint', 'bluePaint', 'yellowPaint', 'greenPaint']), 0.75, 0.55, 0.08, rp.x, y - 0.35, rp.z, rot);
           }
           if (fi < 2 && rand() < 0.16) {
@@ -777,9 +781,14 @@ export class City {
       ctx.fillStyle = '#fff'; ctx.font = '900 104px Tahoma, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(text, 512, 132, 940);
       const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4),
-        new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, side: THREE.DoubleSide }));
-      mesh.position.set(x, 3.65, z); mesh.rotation.y = rot; mesh.castShadow = true; this.group.add(mesh);
+      const signMat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22 });
+      for (const side of [0, Math.PI]) {
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4), signMat);
+        const nx = Math.sin(rot + side), nz = Math.cos(rot + side);
+        mesh.position.set(x + nx * 0.035, 3.65, z + nz * 0.035);
+        mesh.rotation.y = rot + side; mesh.castShadow = true; this.group.add(mesh);
+      }
+      this.box('steel', 5.65, 1.45, 0.06, x, 3.65, z, rot);
       this.colliders.push({ x, z, hw: 0.25, hd: 0.25, rot: 0 });
     }
     // Laundry lines across alleys and balconies

@@ -20,7 +20,7 @@ button.big{font-size:28px;padding:16px 54px;border-radius:20px}
 button.ghost{background:transparent;box-shadow:none;color:#cfeef5}
 #start-btn{margin-top:16px;font-size:22px;width:100%}
 #loading-log-btn{margin-top:8px}
-.menu-panel{width:min(620px,96vw);max-height:96vh;overflow:auto}
+.menu-panel{width:min(620px,96vw);max-height:96vh;overflow-y:auto;overflow-x:hidden}
 .tagline{font-size:20px;color:#ffdf8a;margin:4px 0 14px}
 .menu-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .menu-stats span{background:rgba(255,255,255,.1);padding:9px 14px;border-radius:99px}
