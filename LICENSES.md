@@ -36,3 +36,12 @@
 - glTF Transform — MIT License.
 
 No manufacturer logos, other games' mods, or ripped commercial-game assets are intentionally included. The fictional Egyptian number plate and taxi sign are original.
+
+## Egyptian traffic cars (Port Said build)
+- HYUNDAI VERNA by rmihir560, CC BY — https://sketchfab.com/3d-models/hyundai-verna-f6f7b80b4aa649279fb8f4de5f402670
+- 2005 Chevrolet Optra5 by ActsOfDoge, Free Standard — https://sketchfab.com/3d-models/2005-chevrolet-optra5-0a891dad1c51455e893ad8fc3fe4635c
+- low-poly Daewoo Lanos by DU1701, CC BY — https://sketchfab.com/3d-models/low-poly-daewoo-lanos-537cf27c1f354cd79c4d990759d2da4c
+- Kia Cerato 2022 by zapkolenko07, CC BY — https://sketchfab.com/3d-models/kia-cerato-2022-734514a175b74f2f80addb82c1e0a3fb
+- 2023 Chery Tiggo 8 Pro by NazhDesign, CC BY — https://sketchfab.com/3d-models/2023-chery-tiggo-8-pro-b8d34fba89ca45918e851eaab3b5b679
+- Toyota Corolla 2020 by ItsDiyor, CC BY — https://sketchfab.com/3d-models/toyota-corolla-2020-6d7d34ee42734d1ab28a6b1f1c5fc4fc
+- Map data © OpenStreetMap contributors, ODbL — https://www.openstreetmap.org/copyright

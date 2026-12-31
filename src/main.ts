@@ -6,7 +6,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r26 بورسعيد · 2026-12-31';
+const BUILD = 'مشوار المحروسة r27 بورسعيد · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -238,7 +238,7 @@ async function spawnTrafficAndPeds() {
     const model = models[Math.floor(Math.random() * models.length)];
     try {
       const template = await loadVehicleTemplate(`${model}.glb`);
-      const flipModels = new Set(['city-bus','county-minibus','police-sedan','school-bus','tow-truck','traffic-offroad','traffic-pickup','traffic-sport','traffic-suv','traffic-wagon']);
+      const flipModels = new Set(['city-bus','county-minibus','police-sedan','school-bus','tow-truck','traffic-offroad','traffic-pickup','traffic-sport','traffic-suv','traffic-wagon','egypt-verna','egypt-optra','egypt-lanos']);
       const inst = instantiateVehicle(template, flipModels.has(model));
       scene.add(inst.group);
       const edge = nearEdges[Math.floor(Math.random() * nearEdges.length)];

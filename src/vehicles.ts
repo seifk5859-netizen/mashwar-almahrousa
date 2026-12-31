@@ -18,7 +18,7 @@ export const VEHICLES: VehicleDef[] = [
   { id: 'city-bus', name: 'أتوبيس المدينة', emoji: '🚌', file: 'city-bus.glb', price: 15000, topSpeed: 34, accel: 7.2, length: 9.95, width: 2.54, desc: 'أتوبيس نقل عام، تقيل ومهيب في الشارع.', flip: true },
 ];
 export const TRAFFIC_MODELS = [
-  'traffic-sedan','traffic-hatchback','traffic-compact','traffic-wagon','traffic-minivan','traffic-suv',
+  'egypt-verna','egypt-optra','egypt-lanos','egypt-cerato','egypt-tiggo8','egypt-corolla2020','traffic-sedan','traffic-hatchback','traffic-compact','traffic-wagon','traffic-minivan','traffic-suv',
   'traffic-offroad','traffic-pickup','traffic-sport','civil-taxi','police-sedan','post-van','service-truck',
   'city-bus','county-minibus','ambulance','garbage-truck','tow-truck','school-bus','tuk-tuk','pickup','riverside-sedan'
 ];
