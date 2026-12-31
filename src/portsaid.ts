@@ -81,7 +81,7 @@ export class PortSaidCity {
     }
   }
   private buildGroundWater(data: Data) {
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000), new THREE.MeshStandardMaterial({ color: 0x9c8f74, roughness: 1 }));
+    const gt=this.tex('dirt_floor_diff.webp');gt.repeat.set(900,900);const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000), new THREE.MeshStandardMaterial({ map:gt, color:0xb8a888, roughness:1 }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(-500, -0.08, 3500); ground.receiveShadow = true; this.group.add(ground);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(24000, 5000), this.waterMat);
     sea.rotation.x = -Math.PI / 2; sea.position.set(-500, -0.25, -3300); this.group.add(sea);
@@ -262,7 +262,7 @@ export class PortSaidCity {
           const pole=new THREE.CylinderGeometry(0.09,0.13,7.5,6);pole.translate(x+nx,3.75,z+nz);this.addMerged(poles,x,z,colored(pole,0x3d454c));
           const head=new THREE.BoxGeometry(1.7,0.22,0.5);head.rotateY(Math.atan2(x2-x1,z2-z1));head.translate(x+nx*0.82,7.55,z+nz*0.82);this.addMerged(heads,x,z,colored(head,0xffffff));
           if(count%3===0){const trunk=new THREE.CylinderGeometry(0.16,0.24,6.5,6);trunk.translate(x-nx,3.25,z-nz);this.addMerged(palms,x,z,colored(trunk,0x7a5c3e));
-            const crown=new THREE.ConeGeometry(2.6,1.6,8);crown.translate(x-nx,7.2,z-nz);this.addMerged(palms,x,z,colored(crown,0x3e7d44));}
+            for(let f=0;f<9;f++){const a=f/9*Math.PI*2;const frond=new THREE.ConeGeometry(0.42,3.4,4);frond.scale(1,1,0.18);frond.rotateZ(1.15);frond.rotateY(a);frond.translate(x-nx+Math.cos(a)*1.35,7.15,z-nz-Math.sin(a)*1.35);this.addMerged(palms,x,z,colored(frond,f%2?0x3e7d44:0x4c8a4a));}}
         }
       }
     }
