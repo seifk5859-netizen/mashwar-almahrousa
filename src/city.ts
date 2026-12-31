@@ -195,18 +195,18 @@ export class City {
       const a = nearest(-228, z, west); const b = this.addNode(-262, z + 6); this.addEdge(a, b, 11, 'west');
     }
     this.pois = [
-      { name: 'كورنيش النيل', x: -112, z: 28, icon: '🌴', kind: 'poi' },
-      { name: 'قهوة المحروسة', x: -70, z: 58, icon: '☕', kind: 'ahwa' },
-      { name: 'سوق البلد', x: 62, z: 58, icon: '🧺', kind: 'market' },
-      { name: 'محطة المترو', x: 16, z: -12, icon: '🚇', kind: 'metro' },
-      { name: 'المستشفى العام', x: 110, z: -66, icon: '🏥', kind: 'hospital' },
-      { name: 'الجامع الكبير', x: -30, z: -120, icon: '🕌', kind: 'mosque' },
-      { name: 'بنزينة النيل', x: -72, z: -66, icon: '⛽', kind: 'fuel' },
-      { name: 'موقف الميكروباص', x: 158, z: 116, icon: '🚐', kind: 'stop' },
-      { name: 'الحي القديم', x: 228, z: 10, icon: '🏺', kind: 'old' },
+      { name: 'كورنيش النيل', x: -119, z: 28, icon: '🌴', kind: 'poi' },
+      { name: 'قهوة المحروسة', x: -76, z: 58, icon: '☕', kind: 'ahwa' },
+      { name: 'سوق البلد', x: 58, z: 58, icon: '🧺', kind: 'market' },
+      { name: 'محطة المترو', x: 14, z: -12, icon: '🚇', kind: 'metro' },
+      { name: 'المستشفى العام', x: 104, z: -66, icon: '🏥', kind: 'hospital' },
+      { name: 'الجامع الكبير', x: -34, z: -116, icon: '🕌', kind: 'mosque' },
+      { name: 'بنزينة النيل', x: -76, z: -66, icon: '⛽', kind: 'fuel' },
+      { name: 'موقف الميكروباص', x: 154, z: 112, icon: '🚐', kind: 'stop' },
+      { name: 'الحي القديم', x: 232, z: 10, icon: '🏺', kind: 'old' },
       { name: 'الضفة التانية', x: -220, z: -30, icon: '🌉', kind: 'west' },
-      { name: 'مدرسة النور', x: 104, z: 112, icon: '🏫', kind: 'school' },
-      { name: 'كشري النيل', x: 4, z: 58, icon: '🍛', kind: 'food' },
+      { name: 'مدرسة النور', x: 100, z: 112, icon: '🏫', kind: 'school' },
+      { name: 'كشري النيل', x: 6, z: 58, icon: '🍛', kind: 'food' },
     ];
   }
 

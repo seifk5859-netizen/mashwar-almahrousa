@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r7 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r8 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -80,8 +80,8 @@ let dynamicPixelRatio = 1;
 
 const input = { gas: 0, brake: 0, steer: 0, handbrake: false, left: false, right: false, up: false, down: false };
 const player = {
-  pos: new THREE.Vector3(-104, 0, 34), heading: Math.PI, speed: 0, steerAngle: 0, wheelAngle: 0,
-  mode: 'drive' as 'drive' | 'walk', walkPos: new THREE.Vector3(-104, 0, 34), walkHeading: Math.PI,
+  pos: new THREE.Vector3(-121, 0, 34), heading: Math.PI, speed: 0, steerAngle: 0, wheelAngle: 0,
+  mode: 'drive' as 'drive' | 'walk', walkPos: new THREE.Vector3(-121, 0, 34), walkHeading: Math.PI,
   gear: 'D', gearIndex: 1, rpm: 0.16, roll: 0, pitch: 0, bump: 0,
 };
 let vehicleDef: VehicleDef = VEHICLES.find(v => v.id === save.vehicle) || VEHICLES[0];
@@ -233,7 +233,7 @@ async function spawnTrafficAndPeds() {
         car.pos.x += (-dz / len) * (edge.width / 2 - 1.5);
         car.pos.z += (dx / len) * (edge.width / 2 - 1.5);
         car.inst.group.position.copy(car.pos);
-        city.colliders.push({ x: car.pos.x, z: car.pos.z, hw: car.length / 2, hd: 1, rot: Math.atan2(dx, dz) });
+        city.colliders.push({ x: car.pos.x, z: car.pos.z, hw: car.length / 2, hd: 1, rot: Math.atan2(dx, dz) - Math.PI / 2 });
       }
     } catch (err) { logEvent(`traffic spawn failed ${model} ${String(err)}`); }
   }
@@ -446,7 +446,7 @@ function updateDriving(dt: number) {
       player.speed *= 1 - dt * strength * 0.55;
     }
   }
-  const hit = collideCircle(player.pos, Math.max(vehicleDef.width, vehicleDef.length * 0.42) * 0.72, prev);
+  const hit = collideCircle(player.pos, Math.max(0.82, vehicleDef.width * 0.58), prev);
   let trafficHit = 0;
   for (const car of traffic) {
     const d = dist2d(player.pos.x, player.pos.z, car.pos.x, car.pos.z);
