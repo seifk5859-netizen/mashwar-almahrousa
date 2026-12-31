@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r18 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r19 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -1218,7 +1218,7 @@ function loop(now: number) {
   renderer.render(scene, camera);
 }
 
-(window as unknown as { __mashwar: unknown }).__mashwar = { renderer, scene, camera, player, logLines, get city() { return city; } };
+(window as unknown as { __mashwar: unknown }).__mashwar = { renderer, scene, camera, player, logLines, job, save, newJob, doAction, get city() { return city; } };
 bindInput();
 init().catch(err => {
   console.error(err);
