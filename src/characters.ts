@@ -15,11 +15,11 @@ let femaleClips: THREE.AnimationClip[] = [];
 
 export async function loadCharacters(onProgress: (label: string) => void) {
   onProgress('شخصيات مايكروسوفت Rocketbox');
-  const [male, female] = await Promise.all([
-    loader.loadAsync(assetUrl('assets/models/characters/rocketbox-anims-male.glb')),
-    loader.loadAsync(assetUrl('assets/models/characters/rocketbox-anims-female.glb')),
-  ]);
-  maleClips = male.animations; femaleClips = female.animations;
+  const male = await loader.loadAsync(assetUrl('assets/models/characters/rocketbox-anims-male.glb'));
+  maleClips = male.animations; femaleClips = male.animations;
+  void loader.loadAsync(assetUrl('assets/models/characters/rocketbox-anims-female.glb'))
+    .then(female => { femaleClips = female.animations; })
+    .catch(err => console.warn('female animations stream failed', err));
   const initial = CHARACTER_FILES.slice(0, 8);
   const loadOne = async (file: string) => {
     const gltf = await loader.loadAsync(assetUrl(`assets/models/characters/${file}.glb`));

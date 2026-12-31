@@ -79,9 +79,10 @@ export class City {
     return tex;
   }
   private pbr(name: string, color = 0xffffff, roughness = 0.92) {
+    const detailed = name === 'asphalt_02' || name === 'concrete_pavement_02';
     return new THREE.MeshStandardMaterial({
       map: this.texture(`${name}_diff`), normalMap: this.texture(`${name}_nor`, 1, false),
-      roughnessMap: this.texture(`${name}_rough`, 1, false), aoMap: this.texture(`${name}_ao`, 1, false),
+      ...(detailed ? { roughnessMap: this.texture(`${name}_rough`, 1, false) } : {}),
       color, roughness, metalness: 0.0,
     });
   }

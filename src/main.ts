@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r10 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r11 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -144,7 +144,8 @@ async function init() {
   const trafficFiles = [...new Set(initialTraffic.map(m => `${m}.glb`))];
   await Promise.all(trafficFiles.map(f => loadVehicleTemplate(f).catch(err => { logEvent(`vehicle ${f} failed ${String(err)}`); return null; })));
   setProgress(62, 'عربيات الجراج');
-  await Promise.all(VEHICLES.map(v => loadVehicleTemplate(v.file)));
+  await loadVehicleTemplate(vehicleDef.file);
+  void Promise.all(VEHICLES.filter(v => v.id !== vehicleDef.id).map(v => loadVehicleTemplate(v.file).catch(() => null))).then(() => logEvent('garage vehicles streamed'));
   await loadCharacters(label => setProgress(76, label));
   setProgress(86, 'بنركب عربيتك والسواق');
   await setPlayerVehicle(vehicleDef, false);
