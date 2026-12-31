@@ -33,5 +33,17 @@ const metrics = await page.evaluate(() => {
     log: m.logLines.slice(-14) };
 });
 console.log('METRICS', JSON.stringify(metrics, null, 2));
+const breakdown = await page.evaluate(() => {
+  const m = window.__mashwar; const byMat = {};
+  m.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry; const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
+    const name = (Array.isArray(o.material) ? o.material[0]?.name : o.material?.name) || '(unnamed)';
+    byMat[name] = byMat[name] || { meshes: 0, tris: 0 };
+    byMat[name].meshes++; byMat[name].tris += Math.round(tris);
+  });
+  return Object.entries(byMat).sort((a, b) => b[1].tris - a[1].tris).slice(0, 24);
+});
+console.log('BREAKDOWN', JSON.stringify(breakdown, null, 2));
 console.log('ERRORS', errors.join('\n') || 'none');
 await browser.close();

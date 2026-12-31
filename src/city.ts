@@ -104,8 +104,9 @@ export class City {
     M.set('shutter', this.pbr('painted_metal_shutter', 0x9db8bd, 0.72));
     M.set('corrugated', this.pbr('rusty_corrugated_iron', 0xa88d7d, 0.82));
     M.set('wood', this.pbr('wood_planks_grey', 0xa68b72, 0.9));
-    const std = (name: string, color: number, roughness = 0.85, metalness = 0) =>
-      M.set(name, new THREE.MeshStandardMaterial({ color, roughness, metalness }));
+    const std = (name: string, color: number, roughness = 0.85, metalness = 0) => {
+      const mat = new THREE.MeshStandardMaterial({ color, roughness, metalness }); mat.name = name; M.set(name, mat);
+    };
     std('concrete', 0xb9b3a7, 0.95); std('darkConcrete', 0x6f6d68, 0.95);
     std('whitePaint', 0xf4f1e8, 0.8); std('cream', 0xe9dcc3, 0.9);
     std('glass', 0x16394d, 0.18, 0.35); std('glassWarm', 0x6b4a25, 0.25, 0.2);
@@ -244,7 +245,7 @@ export class City {
   }
 
   private chunkKey(mat: string, x: number, z: number) {
-    return `${mat}|${Math.floor((x + 300) / 130)}|${Math.floor((z + 260) / 130)}`;
+    return `${mat}|${Math.floor((x + 300) / 200)}|${Math.floor((z + 260) / 200)}`;
   }
   private pushGeo(mat: string, geo: THREE.BufferGeometry, x = 0, z = 0) {
     const key = this.chunkKey(mat, x, z);
@@ -279,7 +280,7 @@ export class City {
     geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
   }
   private sphere(mat: string, r: number, x: number, y: number, z: number, sy = 1) {
-    const geo = new THREE.SphereGeometry(r, 18, 12); geo.scale(1, sy, 1); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
+    const geo = new THREE.SphereGeometry(r, 12, 9); geo.scale(1, sy, 1); geo.translate(x, y, z); this.pushGeo(mat, geo, x, z);
   }
   private beam(mat: string, a: THREE.Vector3, b: THREE.Vector3, r: number) {
     const dir = b.clone().sub(a); const len = dir.length();
