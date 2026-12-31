@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r12 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r13 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -194,7 +194,7 @@ async function setPlayerVehicle(def: VehicleDef, announce = true) {
   indicatorLights = [];
   for (const [lx, lz] of [[def.length / 2 - 0.05, -def.width / 2 + 0.12], [def.length / 2 - 0.05, def.width / 2 - 0.12], [-def.length / 2 + 0.05, -def.width / 2 + 0.12], [-def.length / 2 + 0.05, def.width / 2 - 0.12]] as const) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshStandardMaterial({ color: 0x442200, emissive: 0xff9500, emissiveIntensity: 0 }));
-    bulb.position.set(lx, 0.68, lz); bulb.userData.side = lz < 0 ? 1 : -1;
+    bulb.position.set(lx, 0.68, lz); bulb.userData.side = lz < 0 ? 1 : -1; bulb.visible = false;
     vehicle.group.add(bulb); indicatorLights.push(bulb);
   }
   if (hero) {
@@ -997,9 +997,9 @@ function makeAtmosphere() {
   }
   const cloudTex = new THREE.CanvasTexture(cloudCanvas);
   for (let i = 0; i < 34; i++) {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.5 + Math.random() * 0.3, depthWrite: false, fog: false }));
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.22 + Math.random() * 0.2, depthWrite: false, fog: false }));
     sprite.position.set(-520 + Math.random() * 1040, 125 + Math.random() * 95, -520 + Math.random() * 1040);
-    sprite.scale.set(120 + Math.random() * 150, 34 + Math.random() * 38, 1);
+    sprite.scale.set(150 + Math.random() * 180, 26 + Math.random() * 26, 1);
     clouds.push(sprite); scene.add(sprite);
   }
   birds = new THREE.Group();
@@ -1065,11 +1065,12 @@ function updateAtmosphere(dt: number, time: number) {
     const on = Math.floor(indicatorTimer / 0.42) % 2 === 0;
     if (on && Math.floor((indicatorTimer - dt) / 0.42) % 2 !== 0) audio.indicator(true);
     for (const bulb of indicatorLights) {
-      (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = on && bulb.userData.side === indicator ? 3.2 : 0;
+      bulb.visible = on && bulb.userData.side === indicator;
+      (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = bulb.visible ? 3.2 : 0;
     }
     if (Math.abs(player.steerAngle) > 0.34) indicator = 0;
   } else {
-    for (const bulb of indicatorLights) (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = 0;
+    for (const bulb of indicatorLights) { bulb.visible = false; (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = 0; }
   }
 }
 function updateDay(dt: number) {
@@ -1113,9 +1114,9 @@ function updateCamera(dt: number) {
   } else if (cameraMode === 0) {
     desired.copy(focus).addScaledVector(forward, -9.2 - Math.abs(player.speed) * 0.055).add(new THREE.Vector3(0, 3.65, 0));
   } else if (cameraMode === 1 && vehicle) {
-    desired.set(-0.08, 1.22, vehicleDef.id === 'tuk-tuk' ? 0 : -0.34);
+    desired.set(-0.34, 1.3, vehicleDef.id === 'tuk-tuk' ? 0 : -0.34);
     vehicle.group.localToWorld(desired);
-    look.set(18, 0.85, vehicleDef.id === 'tuk-tuk' ? 0 : -0.25); vehicle.group.localToWorld(look);
+    look.set(18, 0.98, vehicleDef.id === 'tuk-tuk' ? 0 : -0.25); vehicle.group.localToWorld(look);
     fov = 68;
   } else if (cameraMode === 2 && vehicle) {
     desired.set(vehicleDef.length * 0.34, 1.12, 0); vehicle.group.localToWorld(desired);
