@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { City, assetUrl, type Poi } from './city';
+import { PortSaidCity } from './portsaid';
 import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tintVehicle, type VehicleDef, type VehicleInstance } from './vehicles';
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r25 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r26 بورسعيد · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -71,7 +72,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(480, 32, 16), new THREE.Shad
 }));
 scene.add(sky);
 
-let city: City;
+let city: PortSaidCity;
 const audio = new GameAudio(); audio.enabled = save.sound;
 let started = false, paused = false, panelOpen = false;
 let clockMinutes = 16 * 60 + 32;
@@ -80,7 +81,7 @@ let dynamicPixelRatio = 1;
 
 const input = { gas: 0, brake: 0, steer: 0, handbrake: false, left: false, right: false, up: false, down: false };
 const player = {
-  pos: new THREE.Vector3(-121, 0, 34), heading: Math.PI, speed: 0, steerAngle: 0, wheelAngle: 0,
+  pos: new THREE.Vector3(457, 0, 346), heading: -0.58, speed: 0, steerAngle: 0, wheelAngle: 0,
   mode: 'drive' as 'drive' | 'walk', walkPos: new THREE.Vector3(-121, 0, 34), walkHeading: Math.PI,
   gear: 'D', gearIndex: 1, rpm: 0.16, roll: 0, pitch: 0, bump: 0,
 };
@@ -133,7 +134,7 @@ async function init() {
   logEvent(`${BUILD} boot ua=${navigator.userAgent} screen=${innerWidth}x${innerHeight} dpr=${devicePixelRatio}`);
   resize(); applyQuality(true);
   setProgress(6, 'بنبني المدينة والكورنيش والكوبري');
-  city = new City(); scene.add(city.group);
+  city = new PortSaidCity(); scene.add(city.group);
   setProgress(24, 'إضاءة الشمس والسماء');
   void (async () => {
     try {
@@ -230,6 +231,7 @@ async function setPlayerVehicle(def: VehicleDef, announce = true) {
 }
 async function spawnTrafficAndPeds() {
   const counts = qualityCounts();
+  const nearEdges = city.edges.filter(e => Math.hypot(city.nodes[e.a].x - player.pos.x, city.nodes[e.a].z - player.pos.z) < 1800);
   const models = TRAFFIC_MODELS.slice(0, 13);
   for (let i = 0; i < counts.traffic + 10; i++) {
     const parked = i >= counts.traffic;
@@ -239,7 +241,7 @@ async function spawnTrafficAndPeds() {
       const flipModels = new Set(['city-bus','county-minibus','police-sedan','school-bus','tow-truck','traffic-offroad','traffic-pickup','traffic-sport','traffic-suv','traffic-wagon']);
       const inst = instantiateVehicle(template, flipModels.has(model));
       scene.add(inst.group);
-      const edge = city.edges[Math.floor(Math.random() * city.edges.length)];
+      const edge = nearEdges[Math.floor(Math.random() * nearEdges.length)];
       const from = Math.random() < 0.5 ? edge.a : edge.b;
       const to = from === edge.a ? edge.b : edge.a;
       const car: TrafficCar = {
@@ -262,7 +264,7 @@ async function spawnTrafficAndPeds() {
   for (let i = 0; i < counts.peds; i++) {
     const char = new Character(randomCharacterFile());
     scene.add(char.group);
-    const edge = city.edges[Math.floor(Math.random() * city.edges.length)];
+    const edge = nearEdges[Math.floor(Math.random() * nearEdges.length)];
     const ped: Ped = {
       char, from: edge.a, to: edge.b, t: Math.random(), speed: 0.9 + Math.random() * 0.8,
       side: Math.random() < 0.5 ? -1 : 1, pos: new THREE.Vector3(), heading: 0, wait: 0,
@@ -391,7 +393,7 @@ function updatePeds(dt: number) {
 
 function collideCircle(pos: THREE.Vector3, radius: number, prev: THREE.Vector3) {
   let hit = 0;
-  for (const c of city.colliders) {
+  for (const c of city.collidersNear(player.pos.x, player.pos.z)) {
     const dx = pos.x - c.x, dz = pos.z - c.z;
     if (Math.abs(dx) > c.hw + c.hd + radius + 2 || Math.abs(dz) > c.hw + c.hd + radius + 2) continue;
     const cos = Math.cos(c.rot), sin = Math.sin(c.rot);
@@ -408,16 +410,10 @@ function collideCircle(pos: THREE.Vector3, radius: number, prev: THREE.Vector3) 
       hit = Math.max(hit, push);
     }
   }
-  // Nile banks except bridge
-  const onBridge = Math.abs(pos.z + 39) < 10 && pos.x > -238 && pos.x < -62;
-  if (!onBridge && pos.x < -134 && pos.x > -206) {
-    pos.x = prev.x >= -170 ? -134 : -206;
-    hit = Math.max(hit, 0.5);
-  }
-  pos.x = clamp(pos.x, -278, 278); pos.z = clamp(pos.z, -228, 228);
+  pos.x = clamp(pos.x, -9200, 7600); pos.z = clamp(pos.z, -3200, 13200);
   return hit;
 }
-const speedBumps: [number, number][] = [[-38, 24], [54, -84], [102, 78], [8, 132], [150, -30], [-82, -86]];
+const speedBumps: [number, number][] = [];
 function updateDriving(dt: number) {
   const prev = player.pos.clone();
   const steerInput = clamp(input.steer + (input.left ? 1 : 0) - (input.right ? 1 : 0), -1, 1) * save.sensitivity;
@@ -555,7 +551,7 @@ function newJob() {
   job.pickup = randomPoi();
   job.dropoff = randomPoi(job.pickup);
   job.distance = dist2d(job.pickup.x, job.pickup.z, job.dropoff.x, job.dropoff.z);
-  job.fare = Math.round((18 + job.distance * 0.16 + Math.random() * 14) / 5) * 5;
+  job.fare = Math.round((18 + job.distance * 0.035 + Math.random() * 14) / 5) * 5;
   job.state = 'toPickup'; job.patience = 100; const passenger = passengers[Math.floor(Math.random() * passengers.length)]; job.name = passenger.name;
   if (job.passenger) { scene.remove(job.passenger.group); job.passenger = null; }
   if (job.kind === 'taxi') {
@@ -1253,7 +1249,7 @@ function loop(now: number) {
     camPos.copy(camera.position); camTarget.set(player.pos.x, 1, player.pos.z);
   }
   const night = updateDay(dt || rawDt * 0.2);
-  city.update(dt || rawDt * 0.2, now / 1000, night);
+  city.focus.copy(player.pos); city.update(dt || rawDt * 0.2, now / 1000, night);
   updateAtmosphere(dt || rawDt, now / 1000);
   if (started && !panelOpen) updateCamera(rawDt);
   hudTimer += rawDt;
