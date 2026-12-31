@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r22 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r23 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -537,6 +537,14 @@ function updateWalking(dt: number) {
   audio.updateEngine(0, 0, 0, false);
 }
 
+function poseHeroHands() {
+  if (!hero || !vehicle?.steering || vehicleDef.id === 'tuk-tuk') return;
+  vehicle.group.updateWorldMatrix(true, true);
+  const left = vehicle.steering.localToWorld(new THREE.Vector3(-0.02, 0.14, 0.17));
+  const right = vehicle.steering.localToWorld(new THREE.Vector3(-0.02, 0.14, -0.17));
+  const forward = new THREE.Vector3(1, 0, 0).applyQuaternion(vehicle.group.getWorldQuaternion(new THREE.Quaternion()));
+  hero.poseHandsOnWheel(left, right, forward);
+}
 function randomPoi(exclude?: Poi | null) {
   const options = city.pois.filter(p => p !== exclude);
   return options[Math.floor(Math.random() * options.length)];
@@ -928,7 +936,7 @@ function pausePanel() {
 function cycleCamera() {
   cameraMode = (cameraMode + 1) % cameraNames.length;
   toast(`🎥 الكاميرا: ${cameraNames[cameraMode]}`);
-  if (hero) hero.group.visible = cameraMode !== 1;
+  if (hero) hero.group.visible = true;
   logEvent(`CAMERA ${cameraNames[cameraMode]}`);
 }
 
@@ -1158,10 +1166,10 @@ function updateCamera(dt: number) {
   } else if (cameraMode === 0) {
     desired.copy(focus).addScaledVector(forward, -9.2 - Math.abs(player.speed) * 0.055).add(new THREE.Vector3(0, 3.65, 0));
   } else if (cameraMode === 1 && vehicle) {
-    desired.set(-0.34, 1.3, vehicleDef.id === 'tuk-tuk' ? 0 : -0.34);
+    desired.set(-0.02, 1.28, vehicleDef.id === 'tuk-tuk' ? 0 : -0.34);
     vehicle.group.localToWorld(desired);
-    look.set(18, 0.98, vehicleDef.id === 'tuk-tuk' ? 0 : -0.25); vehicle.group.localToWorld(look);
-    fov = 68;
+    look.set(2.4, 0.52, vehicleDef.id === 'tuk-tuk' ? 0 : -0.2); vehicle.group.localToWorld(look);
+    fov = 70;
   } else if (cameraMode === 2 && vehicle) {
     desired.set(vehicleDef.length * 0.34, 1.12, 0); vehicle.group.localToWorld(desired);
     look.set(30, 0.7, 0); vehicle.group.localToWorld(look); fov = 70;
@@ -1226,12 +1234,12 @@ function loop(now: number) {
     updateTraffic(dt, now / 1000);
     updatePeds(dt);
     updateJob(dt);
-    if (hero && player.mode === 'drive') hero.update(dt);
+    if (hero && player.mode === 'drive') { hero.update(dt); poseHeroHands(); }
     saveTimer += dt;
     if (saveTimer > 6) { saveTimer = 0; persist(); }
   } else if (dt > 0) {
     updateTraffic(dt, now / 1000); updatePeds(dt);
-    if (hero) hero.update(dt);
+    if (hero) { hero.update(dt); poseHeroHands(); }
     // menu orbit
     const t = now * 0.00008;
     camera.position.set(player.pos.x + Math.sin(t) * 13, 5.2, player.pos.z + Math.cos(t) * 13);
@@ -1271,7 +1279,7 @@ function loop(now: number) {
   renderer.render(scene, camera);
 }
 
-(window as unknown as { __mashwar: unknown }).__mashwar = { renderer, scene, camera, player, logLines, job, save, newJob, doAction, get city() { return city; } };
+(window as unknown as { __mashwar: unknown }).__mashwar = { renderer, scene, camera, player, logLines, job, save, newJob, doAction, get city() { return city; }, get vehicle() { return vehicle; }, get hero() { return hero; } };
 bindInput();
 init().catch(err => {
   console.error(err);

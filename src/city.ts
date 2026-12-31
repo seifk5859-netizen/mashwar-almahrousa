@@ -195,6 +195,15 @@ export class City {
     shopTex.colorSpace = THREE.SRGBColorSpace; shopTex.anisotropy = 8;
     const shopMat = new THREE.MeshStandardMaterial({ map: shopTex, roughness: 0.38, emissive: 0x442200, emissiveMap: shopTex, emissiveIntensity: 0.32 });
     shopMat.name = 'shopfronts'; M.set('shopfronts', shopMat);
+    // Balcony railing as alpha-tested planes: same bars, ~50x fewer triangles than box rails
+    const railCanvas = document.createElement('canvas'); railCanvas.width = 256; railCanvas.height = 96;
+    const rctx = railCanvas.getContext('2d')!;
+    rctx.clearRect(0, 0, 256, 96); rctx.fillStyle = '#20262b';
+    for (const y of [4, 42, 80]) rctx.fillRect(0, y, 256, 7);
+    for (let x = 4; x < 256; x += 28) rctx.fillRect(x, 0, 6, 96);
+    const railTex = new THREE.CanvasTexture(railCanvas); railTex.colorSpace = THREE.SRGBColorSpace; railTex.anisotropy = 4;
+    const railMat = new THREE.MeshStandardMaterial({ map: railTex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.45 });
+    railMat.name = 'railing'; M.set('railing', railMat);
     for (const [name, color] of [['lightRed', 0xff2a1a], ['lightYellow', 0xffb020], ['lightGreen', 0x22dd66], ['lampHead', 0xffe6a3]] as const) {
       const mat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: color, emissiveIntensity: 0.15, roughness: 0.4 });
       this.lightMats[name] = mat; M.set(name, mat);
@@ -559,11 +568,7 @@ export class City {
             this.box('concrete', face.nx !== 0 ? 1.25 : 2.0, 0.16, face.nz !== 0 ? 1.25 : 2.0, bp.x, y - 0.95, bp.z, rot);
             const rx = lx + face.nx * 1.18, rz = lz + face.nz * 1.18;
             const rp = this.local(x, z, rot, rx, rz);
-            for (const ry of [-0.82, -0.52, -0.22]) this.box('blackMetal', face.nx !== 0 ? 0.05 : 2.0, 0.055, face.nz !== 0 ? 0.05 : 2.0, rp.x, y + ry, rp.z, rot);
-            for (const off of [-0.9, -0.45, 0, 0.45, 0.9]) {
-              const vp = this.local(x, z, rot, lx + face.nx * 1.18 + (face.nz !== 0 ? off : 0), lz + face.nz * 1.18 + (face.nx !== 0 ? off : 0));
-              this.box('blackMetal', 0.045, 0.72, 0.045, vp.x, y - 0.52, vp.z, rot);
-            }
+            this.plane('railing', 2.0, 0.78, rp.x, y - 0.52, rp.z, face.rotY);
             if (rand() < 0.3) this.box(pick(['redPaint', 'bluePaint', 'yellowPaint', 'greenPaint']), 0.75, 0.55, 0.08, rp.x, y - 0.35, rp.z, rot);
           }
           if (fi < 2 && rand() < 0.16) {
