@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r23 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r24 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -88,6 +88,7 @@ let vehicleDef: VehicleDef = VEHICLES.find(v => v.id === save.vehicle) || VEHICL
 let vehicle: VehicleInstance | null = null;
 let hero: Character | null = null;
 let cameraMode = 0;
+const mirrorCamera = new THREE.PerspectiveCamera(55, 3.4, 0.1, 280);
 const cameraNames = ['خلف العربية', 'من الكابينة', 'من الكبوت', 'من فوق', 'سينمائية'];
 let headlights: THREE.SpotLight[] = [];
 let indicator = 0; let indicatorTimer = 0; let indicatorLights: THREE.Mesh[] = [];
@@ -937,6 +938,7 @@ function cycleCamera() {
   cameraMode = (cameraMode + 1) % cameraNames.length;
   toast(`🎥 الكاميرا: ${cameraNames[cameraMode]}`);
   if (hero) hero.group.visible = true;
+  $('mirror-frame').classList.toggle('hidden', cameraMode !== 1);
   logEvent(`CAMERA ${cameraNames[cameraMode]}`);
 }
 
@@ -1277,6 +1279,27 @@ function loop(now: number) {
     }
   }
   renderer.render(scene, camera);
+  if (started && player.mode === 'drive' && cameraMode === 1 && vehicle && frameCount % (resolvedQuality() === 'low' ? 4 : 3) === 0) {
+    const frame = $('mirror-frame').getBoundingClientRect();
+    if (frame.width > 40 && frame.height > 30) {
+      vehicle.group.updateWorldMatrix(true, true);
+      mirrorCamera.position.copy(vehicle.group.localToWorld(new THREE.Vector3(0.28, 1.28, -0.08)));
+      mirrorCamera.lookAt(vehicle.group.localToWorld(new THREE.Vector3(-14, 1.02, -0.08)));
+      mirrorCamera.aspect = frame.width / frame.height;
+      mirrorCamera.updateProjectionMatrix();
+      mirrorCamera.projectionMatrix.elements[0] *= -1;
+      const dpr = renderer.getPixelRatio();
+      const x = Math.round(frame.left * dpr);
+      const y = Math.round((innerHeight - frame.bottom) * dpr);
+      const w = Math.round(frame.width * dpr), h = Math.round(frame.height * dpr);
+      renderer.setScissorTest(true);
+      renderer.setScissor(x, y, w, h);
+      renderer.setViewport(x, y, w, h);
+      renderer.render(scene, mirrorCamera);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, innerWidth, innerHeight);
+    }
+  }
 }
 
 (window as unknown as { __mashwar: unknown }).__mashwar = { renderer, scene, camera, player, logLines, job, save, newJob, doAction, get city() { return city; }, get vehicle() { return vehicle; }, get hero() { return hero; } };

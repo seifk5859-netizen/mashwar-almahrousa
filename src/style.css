@@ -33,7 +33,7 @@ button.ghost{background:transparent;box-shadow:none;color:#cfeef5}
 #xpbar{display:inline-block;width:70px;height:9px;background:rgba(255,255,255,.18);border-radius:99px;vertical-align:middle;overflow:hidden}
 #xpfill{display:block;height:100%;width:0;background:#ffbe40}
 .hud-pill{position:absolute;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(560px,52vw);background:linear-gradient(180deg,rgba(8,55,78,.92),rgba(5,32,48,.92));border:1px solid rgba(255,190,64,.55);border-radius:99px;padding:10px 20px;font-size:19px;font-weight:900;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.35)}
-#toast{position:absolute;top:128px;left:50%;transform:translateX(-50%);background:rgba(255,190,64,.95);color:#241503;font-weight:900;border-radius:16px;padding:11px 18px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+#toast{position:absolute;top:232px;left:50%;transform:translateX(-50%);background:rgba(255,190,64,.95);color:#241503;font-weight:900;border-radius:16px;padding:11px 18px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
 #minimap{position:absolute;top:calc(64px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:150px;height:150px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(6,32,48,.75);box-shadow:0 12px 34px rgba(0,0,0,.35)}
 #nav-arrow{position:absolute;top:calc(218px + env(safe-area-inset-top));right:calc(70px + env(safe-area-inset-right));font-size:34px;color:#ffbe40;text-shadow:0 3px 10px #000;transition:transform .15s}
 #speedo{left:calc(12px + env(safe-area-inset-left));top:calc(68px + env(safe-area-inset-top));width:138px;text-align:center}
@@ -82,3 +82,6 @@ pre.log{white-space:pre-wrap;direction:ltr;text-align:left;background:#03131e;bo
   #hud-buttons button{width:42px;height:42px}
 }
 @media (pointer:fine){#touch-controls{opacity:.72}}
+
+#mirror-frame{position:absolute;top:146px;left:50%;transform:translateX(-50%);width:min(340px,42vw);height:92px;border:5px solid #111827;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.35);pointer-events:none}
+@media (max-width:760px){#mirror-frame{top:132px;height:72px;width:min(280px,44vw)}#toast{top:196px}}
