@@ -900,6 +900,12 @@ export class City {
     } catch (err) { console.warn('distant city failed', err); }
   }
 
+  setWet(wet: boolean) {
+    const asphalt = this.materials.get('asphalt') as THREE.MeshStandardMaterial | undefined;
+    if (asphalt) { asphalt.roughness = wet ? 0.42 : 0.96; asphalt.envMapIntensity = wet ? 0.85 : 0.25; }
+    const sidewalk = this.materials.get('sidewalk') as THREE.MeshStandardMaterial | undefined;
+    if (sidewalk) { sidewalk.roughness = wet ? 0.55 : 0.95; sidewalk.envMapIntensity = wet ? 0.55 : 0.2; }
+  }
   update(dt: number, time: number, nightFactor: number) {
     if (this.waterMat?.normalMap) {
       this.waterMat.normalMap.offset.y = (time * 0.018) % 1;

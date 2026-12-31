@@ -5,7 +5,7 @@ import { VEHICLES, TRAFFIC_MODELS, loadVehicleTemplate, instantiateVehicle, tint
 import { Character, loadCharacters, randomCharacterFile } from './characters';
 import { GameAudio } from './audio';
 
-const BUILD = 'مشوار المحروسة r20 · 2026-12-31';
+const BUILD = 'مشوار المحروسة r21 · 2026-12-31';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -28,11 +28,11 @@ window.addEventListener('unhandledrejection', e => logEvent(`PROMISE ERROR ${Str
 
 interface SaveData {
   money: number; xp: number; trips: number; vehicle: string; unlocked: string[]; color: number;
-  fuel: number; damage: number; food: number; quality: string; sound: boolean; sensitivity: number; manual: boolean; weather: string;
+  fuel: number; damage: number; food: number; quality: string; sound: boolean; sensitivity: number; manual: boolean; weather: string; name: string; discovered: string[];
 }
 const defaultSave: SaveData = {
   money: 350, xp: 0, trips: 0, vehicle: 'hero-taxi', unlocked: ['hero-taxi'], color: 0xffffff,
-  fuel: 82, damage: 0, food: 78, quality: 'auto', sound: true, sensitivity: 1, manual: false, weather: 'clear',
+  fuel: 82, damage: 0, food: 78, quality: 'auto', sound: true, sensitivity: 1, manual: false, weather: 'clear', name: 'سيف', discovered: [],
 };
 let save: SaveData = { ...defaultSave };
 try { save = { ...defaultSave, ...JSON.parse(localStorage.getItem('mashwar-save') || '{}') }; } catch { /* fresh */ }
@@ -174,6 +174,21 @@ function makeMarkerAndRoute() {
   const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
   routeLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xffbe40, transparent: true, opacity: 0.9 }));
   routeLine.visible = false; routeLine.frustumCulled = false; scene.add(routeLine);
+}
+function plateTexture() {
+  const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 512, 256);
+  ctx.fillStyle = '#075985'; ctx.fillRect(0, 0, 512, 72);
+  ctx.fillStyle = '#fff'; ctx.font = '900 44px Tahoma, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('مصر', 256, 38);
+  ctx.fillStyle = '#111827'; ctx.font = '900 82px Tahoma, Arial';
+  ctx.fillText(save.name || 'سيف', 256, 132, 470);
+  ctx.font = '900 58px Tahoma, Arial'; ctx.fillText('١٢٣٤', 256, 212);
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 502, 246);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  return tex;
 }
 async function setPlayerVehicle(def: VehicleDef, announce = true) {
   vehicleDef = def; save.vehicle = def.id;
@@ -766,6 +781,7 @@ function garagePanel() {
 }
 function settingsPanel() {
   openPanel('⚙️ الإعدادات', `
+    <div class="setting-row"><span>اسمك على النمرة</span><input id="set-name" type="text" maxlength="12" value="${save.name}"></div>
     <div class="setting-row"><span>الجودة</span><select id="set-quality">
       ${['auto', 'low', 'medium', 'high'].map(q => `<option value="${q}" ${quality === q ? 'selected' : ''}>${({ auto: 'تلقائي', low: 'خفيفة', medium: 'متوسطة', high: 'عالية' } as Record<string, string>)[q]}</option>`).join('')}
     </select></div>
@@ -781,6 +797,7 @@ function settingsPanel() {
     <div class="setting-row"><span>الكاميرا</span><button id="set-camera">${cameraNames[cameraMode]}</button></div>
     <p>التحكم: WASD أو الأسهم للسواقة، مسافة فرامل يد، F ركوب/نزول وتفاعل، C كاميرا، H كلاكس، Q/E غيارات المانيوال، Z/X إشارات.</p>
     <button id="reset-save" style="background:#7a1d16">تصفير التقدم</button>`);
+  ($('set-name') as HTMLInputElement).onchange = e => { save.name = (e.target as HTMLInputElement).value.trim() || 'سيف'; persist(); void setPlayerVehicle(vehicleDef, false); toast('🚕 اتكتب اسمك على النمرة'); };
   ($('set-quality') as HTMLSelectElement).onchange = e => { quality = (e.target as HTMLSelectElement).value; save.quality = quality; persist(); applyQuality(); };
   ($('set-sound') as HTMLInputElement).onchange = e => { save.sound = (e.target as HTMLInputElement).checked; audio.init(); audio.setEnabled(save.sound); persist(); $('sound-btn').textContent = save.sound ? '🔊' : '🔇'; };
   ($('set-sens') as HTMLInputElement).oninput = e => { save.sensitivity = Number((e.target as HTMLInputElement).value); persist(); };
@@ -1053,6 +1070,7 @@ function applyWeather() {
   weatherPoints.visible = save.weather !== 'clear';
   if (save.weather === 'rain') { mat.color.set(0xcfe8ff); mat.size = 0.15; mat.opacity = 0.78; }
   if (save.weather === 'dust') { mat.color.set(0xe8c48a); mat.size = 0.22; mat.opacity = 0.5; }
+  city?.setWet(save.weather === 'rain');
   logEvent(`WEATHER ${save.weather}`);
 }
 function updateAtmosphere(dt: number, time: number) {
@@ -1235,6 +1253,15 @@ function loop(now: number) {
       renderer.setPixelRatio(dynamicPixelRatio); resize();
     }
     logEvent(`PERF fps=${fpsAvg.toFixed(1)} calls=${renderer.info.render.calls} tris=${renderer.info.render.triangles} pos=${player.pos.x.toFixed(0)},${player.pos.z.toFixed(0)}`);
+    if (started && city) {
+      for (const poi of city.pois) {
+        if (!save.discovered.includes(poi.name) && dist2d(player.pos.x, player.pos.z, poi.x, poi.z) < 24) {
+          save.discovered.push(poi.name); save.money += 50; save.xp += 12;
+          toast(`🗺️ اكتشفت ${poi.icon} ${poi.name} (${save.discovered.length}/${city.pois.length}) +٥٠ جنيه`, 3400);
+          audio.success(); persist(); updateHud(); logEvent(`DISCOVERED ${poi.name}`);
+        }
+      }
+    }
   }
   renderer.render(scene, camera);
 }
