@@ -14,6 +14,8 @@ export const VEHICLES: VehicleDef[] = [
   { id: 'riverside-sedan', name: 'سيدان النيل', emoji: '🚗', file: 'riverside-sedan.glb', price: 4200, topSpeed: 48, accel: 12.5, length: 5.1, width: 1.99, desc: 'واسعة ومريحة للمشاوير الطويلة.' },
   { id: 'pickup', name: 'بيك أب الشغل', emoji: '🛻', file: 'pickup.glb', price: 6000, topSpeed: 44, accel: 11.5, length: 4.93, width: 2.14, desc: 'للطلبات والتوصيل والحمولة.' },
   { id: 'tuk-tuk', name: 'توك توك الحارة', emoji: '🛺', file: 'tuk-tuk.glb', price: 1200, topSpeed: 27, accel: 8, length: 2.47, width: 1.3, desc: 'خفيف وبيعدي من الزحمة والحارات.' },
+  { id: 'county-minibus', name: 'ميكروباص الخط', emoji: '🚐', file: 'county-minibus.glb', price: 9000, topSpeed: 38, accel: 8.2, length: 7.38, width: 2.43, desc: 'ميكروباص كبير لخطوط المدينة والمشاوير الجماعية.', flip: true },
+  { id: 'city-bus', name: 'أتوبيس المدينة', emoji: '🚌', file: 'city-bus.glb', price: 15000, topSpeed: 34, accel: 7.2, length: 9.95, width: 2.54, desc: 'أتوبيس نقل عام، تقيل ومهيب في الشارع.', flip: true },
 ];
 export const TRAFFIC_MODELS = [
   'traffic-sedan','traffic-hatchback','traffic-compact','traffic-wagon','traffic-minivan','traffic-suv',
